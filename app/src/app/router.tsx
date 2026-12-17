@@ -12,6 +12,7 @@ const EjercicioPage = lazy(() => import('../features/progreso/EjercicioPage'));
 const CoachPage = lazy(() => import('../features/coach/CoachPage'));
 const CuerpoPage = lazy(() => import('../features/cuerpo/CuerpoPage'));
 const PlanPage = lazy(() => import('../features/plan/PlanPage'));
+const PrototipoPage = lazy(() => import('../features/prototipo/PrototipoPage'));
 
 const conCarga = (C: React.ComponentType) => (
   <Suspense fallback={<Cargando />}>
@@ -32,4 +33,6 @@ export const router = createBrowserRouter([
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
+  // Prototipo UX (datos simulados, sin backend): ecosistema entreno+nutrición, nav tipo Hevy, animaciones.
+  { path: 'prototipo', element: conCarga(PrototipoPage) },
 ]);
