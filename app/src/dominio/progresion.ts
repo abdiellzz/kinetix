@@ -54,6 +54,7 @@ const ref = (e: RefEjercicio) => (typeof e === 'string' ? { id: e, series: undef
 // Un ejercicio puede llevar otro número de series según la sesión (press inclinado: 4 en A, 3 en B).
 export function ejercicioEn(plan: Plan, sesionId: string | null, ejId: string): Ejercicio {
   const base = plan.ejercicios[ejId];
+  if (!base) throw new Error(`Ejercicio desconocido: ${ejId}`);
   const r = sesionId ? plan.sesiones[sesionId]?.ejercicios.map(ref).find(x => x.id === ejId) : undefined;
   return r?.series ? { ...base, series: r.series } : base;
 }
@@ -64,7 +65,8 @@ export function cargaDeTrabajo(sets: Serie[]): number | null {
   const conteo = new Map<number, number>();
   for (const s of sets) if (s.carga != null) conteo.set(s.carga, (conteo.get(s.carga) ?? 0) + 1);
   if (!conteo.size) return null;
-  return [...conteo.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
+  const top = [...conteo.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0];
+  return top ? top[0] : null;
 }
 
 // hist: registros de ese ejercicio en orden cronológico.
@@ -73,6 +75,7 @@ export function evaluar(plan: Plan, ejId: string, hist: Registro[], sesionActual
   if (!hist.length) return { estado: 'nuevo', detalle: ejBase.carga == null ? 'serie de tanteo' : `sin dato a ${ejBase.carga} lb` };
 
   const u = hist[hist.length - 1];
+  if (!u) return { estado: 'nuevo', detalle: ejBase.carga == null ? 'serie de tanteo' : `sin dato a ${ejBase.carga} lb` };
   // las series esperadas son las de la sesión donde se hizo el último registro
   const ej = ejercicioEn(plan, u.sesion, ejId);
   const [rmin, rmax] = ej.reps;
@@ -83,6 +86,7 @@ export function evaluar(plan: Plan, ejId: string, hist: Registro[], sesionActual
     const conCarga = u.sets.filter(s => s.carga != null);
     if (conCarga.length) return { estado: 'nuevo', detalle: `hizo ${Math.max(...conCarga.map(s => s.carga!))} lb — fija la carga en el plan` };
     const reps = u.sets.map(s => s.reps);
+    if (!reps.length) return { estado: 'nuevo', detalle: 'sin series registradas' };
     if (reps.every(r => r >= rmax) && reps.length >= ej.series) return { estado: 'sube', detalle: `todas en ${rmax} — añade lastre o sube el rango` };
     return { estado: 'progreso', detalle: `busca ${objetivo(ej.series, rmax)}` };
   }
@@ -90,6 +94,7 @@ export function evaluar(plan: Plan, ejId: string, hist: Registro[], sesionActual
   const usada = cargaDeTrabajo(u.sets);
   if (usada == null) return { estado: 'nuevo', detalle: `sin dato a ${ej.carga} lb` };
   const reps = u.sets.filter(s => s.carga === usada).map(s => s.reps);
+  if (!reps.length) return { estado: 'nuevo', detalle: `sin dato a ${ej.carga} lb` };
   const faltan = ej.series - reps.length;
   const paso = ej.paso ?? 5;
   const pref = usada !== ej.carga ? `hizo ${usada} (plan ${ej.carga}) · ` : '';
@@ -112,7 +117,7 @@ export function evaluar(plan: Plan, ejId: string, hist: Registro[], sesionActual
 
 // La carga con la que se entra hoy: la propuesta de la regla si aún no está en el plan, si no la del plan.
 export function cargaDeHoy(plan: Plan, ejId: string, ev: Evaluacion): number | null {
-  return ev.propuesta != null && !ev.aplicada ? ev.propuesta : plan.ejercicios[ejId].carga;
+  return ev.propuesta != null && !ev.aplicada ? ev.propuesta : plan.ejercicios[ejId]?.carga ?? null;
 }
 
 // Se entrena por día de la semana, no por ciclo: si se pierde el lunes, el martes sigue siendo Pierna A.
@@ -124,7 +129,8 @@ export function sesionDelDia(plan: Plan, hoy: string, hechaHoy: boolean): { id: 
   for (let k = hechaHoy ? 1 : 0; k < 8; k++) {
     const d = new Date(base);
     d.setDate(base.getDate() + k);
-    const id = porDia[DIAS[d.getDay()]];
+    const dia = DIAS[d.getDay()];
+    const id = dia ? porDia[dia] : undefined;
     if (id) return { id, fecha: isoLocal(d) };
   }
   return null;

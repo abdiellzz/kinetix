@@ -25,15 +25,23 @@ export function describir(nombre: string, e: Record<string, unknown>, nombreEj?:
   return nombre;
 }
 
-function fijarRuta(obj: unknown, ruta: string, valor: unknown): unknown {
+const PELIGROSAS = new Set(['__proto__', 'constructor', 'prototype']);
+
+export function fijarRuta(obj: unknown, ruta: string, valor: unknown): unknown {
   const pasos = ruta.split('.').map(p => (/^\d+$/.test(p) ? Number(p) : p));
+  if (!pasos.length || pasos.some(p => typeof p === 'string' && (PELIGROSAS.has(p) || !p))) {
+    throw new Error(`La ruta ${ruta} no es válida.`);
+  }
   const copia = structuredClone(obj) as Record<string | number, unknown>;
   let nodo: Record<string | number, unknown> = copia;
   for (const p of pasos.slice(0, -1)) {
     if (nodo[p] == null || typeof nodo[p] !== 'object') throw new Error(`La ruta ${ruta} no existe en el documento.`);
     nodo = nodo[p] as Record<string | number, unknown>;
   }
-  nodo[pasos[pasos.length - 1]] = valor;
+  const ultimo = pasos[pasos.length - 1];
+  if (ultimo === undefined) throw new Error(`La ruta ${ruta} no es válida.`);
+  if (typeof ultimo === 'string' && PELIGROSAS.has(ultimo)) throw new Error(`La ruta ${ruta} no es válida.`);
+  nodo[ultimo] = valor;
   return copia;
 }
 

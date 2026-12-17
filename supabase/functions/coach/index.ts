@@ -11,12 +11,22 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 const MODELO = 'claude-sonnet-5-5';
 const MAX_VUELTAS = 8;
+const MAX_TEXTO = 4000;
+const MAX_HISTORIAL = 40;
 
+// Solo tu despliegue puede llamar la función desde el navegador (la anon key es pública).
+const ORIGENES = (Deno.env.get('ORIGENES_PERMITIDOS') ?? '').split(',').map(s => s.trim()).filter(Boolean);
 const CORS = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': ORIGENES.length ? ORIGENES[0] : '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
+
+function cors(req: Request) {
+  const origen = req.headers.get('Origin');
+  if (ORIGENES.length && origen && !ORIGENES.includes(origen)) return null;
+  return { ...CORS, 'Access-Control-Allow-Origin': origen && ORIGENES.includes(origen) ? origen : CORS['Access-Control-Allow-Origin'] };
+}
 
 type Msg = Anthropic.Beta.Messages.BetaMessageParam;
 type Tool = Anthropic.Beta.Messages.BetaTool;
@@ -238,8 +248,10 @@ async function ejecutar(sb: SupabaseClient, nombre: string, e: Record<string, un
 }
 
 Deno.serve(async req => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
-  const json = (cuerpo: unknown, status = 200) => new Response(JSON.stringify(cuerpo), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+  const cabeceras = cors(req);
+  if (!cabeceras) return new Response('Origen no permitido', { status: 403 });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cabeceras });
+  const json = (cuerpo: unknown, status = 200) => new Response(JSON.stringify(cuerpo), { status, headers: { ...cabeceras, 'Content-Type': 'application/json' } });
 
   const clave = Deno.env.get('ANTHROPIC_API_KEY');
   if (!clave) return json({ error: 'sin_clave', mensaje: 'El coach está apagado: falta la clave de la API de Claude.' }, 503);
@@ -252,6 +264,8 @@ Deno.serve(async req => {
 
   const { conversacion_id, texto, hoy } = await req.json() as { conversacion_id?: string; texto: string; hoy: string };
   if (!texto?.trim()) return json({ error: 'mensaje_vacio' }, 400);
+  if (texto.length > MAX_TEXTO) return json({ error: 'mensaje_muy_largo' }, 400);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(hoy))) return json({ error: 'fecha_invalida' }, 400);
 
   // conversación: la indicada o una nueva
   let convId = conversacion_id;
@@ -263,7 +277,8 @@ Deno.serve(async req => {
   const { data: previos, error: errPrevios } = await sb.from('mensajes').select('rol, contenido').eq('conversacion_id', convId).order('created_at');
   if (errPrevios) return json({ error: errPrevios.message }, 500);
 
-  const historia: Msg[] = (previos ?? []).map(m => ({ role: m.rol as 'user' | 'assistant', content: m.contenido as Msg['content'] }));
+  // Se envía solo la cola reciente: una conversación larga no debe crecer el costo sin límite.
+  const historia: Msg[] = (previos ?? []).slice(-MAX_HISTORIAL).map(m => ({ role: m.rol as 'user' | 'assistant', content: m.contenido as Msg['content'] }));
   const guardar = async (m: Msg) => {
     const { error } = await sb.from('mensajes').insert({ conversacion_id: convId, rol: m.role, contenido: m.content as unknown as object });
     if (error) throw new Error(error.message);
@@ -296,7 +311,7 @@ Deno.serve(async req => {
         for (let vuelta = 0; vuelta < MAX_VUELTAS; vuelta++) {
           const stream = cliente.beta.messages.stream({
             model: MODELO,
-            max_tokens: 64000,
+            max_tokens: 8192,
             betas: ['server-side-fallback-2026-07-01'],
             fallbacks: 'default',
             output_config: { effort: 'medium' },
@@ -349,5 +364,5 @@ Deno.serve(async req => {
     },
   });
 
-  return new Response(cuerpo, { headers: { ...CORS, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' } });
+  return new Response(cuerpo, { headers: { ...cabeceras, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' } });
 });

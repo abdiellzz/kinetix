@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Catalogo } from '../../datos/plan';
+import { sinAcentos } from '../../shared/lib/formato';
 import type { Plan } from '../../dominio/progresion';
 
 type Props = {
@@ -7,7 +8,7 @@ type Props = {
   elegir: (id: string) => void; crear: (nombre: string, conPeso: boolean) => Promise<void>; cerrar: () => void;
 };
 
-const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const norm = sinAcentos;
 
 // Hoja inferior para buscar un ejercicio del catálogo (o crear uno nuevo).
 export default function Selector({ titulo, plan, catalogo, excluir, elegir, crear, cerrar }: Props) {
@@ -25,9 +26,9 @@ export default function Selector({ titulo, plan, catalogo, excluir, elegir, crea
   // en qué rutinas aparece cada ejercicio
   const enRutinas = useMemo(() => {
     const m: Record<string, string[]> = {};
-    for (const sid of plan.ciclo) for (const r of plan.sesiones[sid].ejercicios) {
+    for (const sid of plan.ciclo) for (const r of plan.sesiones[sid]?.ejercicios ?? []) {
       const id = typeof r === 'string' ? r : r.id;
-      (m[id] ??= []).push(plan.sesiones[sid].nombre.split('·')[0].trim());
+      (m[id] ??= []).push((plan.sesiones[sid]?.nombre ?? sid).split('·')[0]?.trim() ?? sid);
     }
     return m;
   }, [plan]);

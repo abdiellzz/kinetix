@@ -1,13 +1,13 @@
 // Plan de entrenamiento e historial: lo usan Hoy, Progreso, Plan y el Coach.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { hecho, ok, sb } from '../shared/api/supabase';
-import { num } from '../shared/lib/formato';
+import { num, sinAcentos } from '../shared/lib/formato';
 import { DIAS, type Plan, type Registro } from '../dominio/progresion';
 
 export type Catalogo = Record<string, { nombre: string; activo: boolean }>;
 export type DatosPlan = { plan: Plan; catalogo: Catalogo };
 
-const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 async function cargarPlan(): Promise<DatosPlan> {
   const [aj, ejs, ses, sej] = await Promise.all([
@@ -28,7 +28,8 @@ async function cargarPlan(): Promise<DatosPlan> {
   }
   for (const s of ok(ses)) {
     plan.ciclo.push(s.id);
-    plan.sesiones[s.id] = { nombre: s.nombre, dia: s.dia == null ? '' : capital(DIAS[s.dia]), ejercicios: [] };
+    const dia = s.dia == null ? '' : DIAS[s.dia];
+    plan.sesiones[s.id] = { nombre: s.nombre, dia: dia ? capital(dia) : '', ejercicios: [] };
   }
   for (const r of ok(sej)) plan.sesiones[r.sesion_id]?.ejercicios.push(r.series ? { id: r.ejercicio_id, series: r.series } : r.ejercicio_id);
   return { plan, catalogo };
@@ -41,10 +42,16 @@ async function cargarHistorial(desde: string): Promise<{ porEjercicio: Record<st
   const entrenos = ok(await sb.from('entrenos').select('id, fecha, sesion_id, notas').gte('fecha', desde).order('fecha').order('iniciado_at'));
   if (!entrenos.length) return { porEjercicio: {}, entrenos };
   const series = ok(await sb.from('series').select('entreno_id, ejercicio_id, orden, carga, reps, nota').in('entreno_id', entrenos.map(e => e.id)).order('orden'));
+  // Agrupa las series por entreno una sola vez (antes era O(entrenos × series)).
+  const porEntreno = new Map<string, typeof series>();
+  for (const s of series) {
+    const lista = porEntreno.get(s.entreno_id);
+    if (lista) lista.push(s); else porEntreno.set(s.entreno_id, [s]);
+  }
   const porEjercicio: Record<string, Registro[]> = {};
   for (const e of entrenos) {
     const porEj = new Map<string, Registro & { entreno: string }>();
-    for (const s of series) if (s.entreno_id === e.id) {
+    for (const s of porEntreno.get(e.id) ?? []) {
       let r = porEj.get(s.ejercicio_id);
       if (!r) porEj.set(s.ejercicio_id, (r = { entreno: e.id, fecha: e.fecha, sesion: e.sesion_id, sets: [], nota: null }));
       r.sets.push({ carga: num(s.carga), reps: s.reps });
@@ -84,7 +91,7 @@ export function useEditarEjercicio() {
   });
 }
 
-const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slug = (s: string) => sinAcentos(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // Ejercicio nuevo en el catálogo (desde el selector de Hoy). Devuelve su id.
 export function useCrearEjercicio() {
@@ -106,7 +113,7 @@ export function useGuardarRutina() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ sesionId, ejercicios, plan }: { sesionId: string; ejercicios: string[]; plan: Plan }) => {
-      const antes = new Map(plan.sesiones[sesionId].ejercicios.map(r => (typeof r === 'string' ? [r, null] : [r.id, r.series])));
+      const antes = new Map((plan.sesiones[sesionId]?.ejercicios ?? []).map(r => (typeof r === 'string' ? [r, null] : [r.id, r.series])));
       hecho(await sb.from('sesion_ejercicios').delete().eq('sesion_id', sesionId));
       hecho(await sb.from('sesion_ejercicios').insert(ejercicios.map((id, orden) => ({ sesion_id: sesionId, ejercicio_id: id, orden, series: antes.get(id) ?? null }))));
       // un ejercicio que vuelve a una rutina deja de estar "fuera del plan"

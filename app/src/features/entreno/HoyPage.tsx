@@ -35,7 +35,7 @@ export default function HoyPage() {
   const [descartando, setDescartando] = useState(false);
 
   const error = plan.error ?? historial.error ?? entrenoHoy.error;
-  if (error) return <Pantalla titulo="Hoy"><Fallo error={error} reintentar={() => location.reload()} /></Pantalla>;
+  if (error) return <Pantalla titulo="Hoy"><Fallo error={error} reintentar={() => { void plan.refetch(); void historial.refetch(); void entrenoHoy.refetch(); }} /></Pantalla>;
   if (!plan.data || !historial.data || entrenoHoy.isPending) return <Pantalla titulo="Hoy"><Cargando /></Pantalla>;
 
   const { plan: p, catalogo } = plan.data;
@@ -50,7 +50,7 @@ export default function HoyPage() {
         <Rutinas
           plan={p} hoy={hoy} hist={historial.data.porEjercicio} entrenos={historial.data.entrenos} ocupado={acciones.empezar.isPending}
           empezar={async sid => {
-            await acciones.empezar.mutateAsync({ sesionId: sid, titulo: sid ? p.sesiones[sid].nombre : 'Entreno libre', ejercicios: deRutina(p, sid) });
+            await acciones.empezar.mutateAsync({ sesionId: sid, titulo: sid ? p.sesiones[sid]?.nombre ?? 'Rutina' : 'Entreno libre', ejercicios: deRutina(p, sid) });
             setEligiendo(false); setActivo(null);
           }}
         />
@@ -62,7 +62,13 @@ export default function HoyPage() {
   const sesionId = entreno.sesion_id;
   const lista = listaDe(p, abierto);
   const anterior = sinEntreno(historial.data.porEjercicio, entreno.id);
-  const hechasDe = (id: string) => series.filter(s => s.ejercicio_id === id);
+  // Agrupa una vez por render (antes filtraba todas las series por cada ejercicio).
+  const porEjercicio = new Map<string, typeof series>();
+  for (const s of series) {
+    const l = porEjercicio.get(s.ejercicio_id);
+    if (l) l.push(s); else porEjercicio.set(s.ejercicio_id, [s]);
+  }
+  const hechasDe = (id: string) => porEjercicio.get(id) ?? [];
   const pendiente = (id: string) => hechasDe(id).length < ejercicioEn(p, sesionId, id).series;
   const enFoco = activo ?? lista.find(pendiente) ?? null;
 
@@ -78,7 +84,7 @@ export default function HoyPage() {
           reabrir={() => acciones.cerrar.mutate(false)}
           otro={() => setEligiendo(true)}
           guardarRutina={sesionId && (cambio || guardarRutina.isSuccess) ? {
-            nombre: p.sesiones[sesionId].nombre.split('·')[0].trim(),
+            nombre: p.sesiones[sesionId]?.nombre.split('·')[0]?.trim() ?? 'Rutina',
             hacer: () => guardarRutina.mutate({ sesionId, ejercicios: lista, plan: p }),
             ocupado: guardarRutina.isPending, hecho: guardarRutina.isSuccess,
           } : undefined}
@@ -90,7 +96,11 @@ export default function HoyPage() {
 
   // 3. Entreno en curso
   const fijar = (nueva: string[]) => acciones.fijarEjercicios.mutate(nueva);
-  const mover = (i: number, d: -1 | 1) => { const n = [...lista]; [n[i], n[i + d]] = [n[i + d], n[i]]; fijar(n); };
+  const mover = (i: number, d: -1 | 1) => {
+    const n = [...lista]; const a = n[i]; const b = n[i + d];
+    if (a === undefined || b === undefined) return;
+    n[i] = b; n[i + d] = a; fijar(n);
+  };
 
   async function registrar(ejercicioId: string, carga: number | null, reps: number) {
     await acciones.registrar.mutateAsync({ ejercicioId, serie: { carga, reps } });
@@ -116,7 +126,7 @@ export default function HoyPage() {
           <Ejercicio
             key={id} id={id} plan={p} sesionId={sesionId} nombre={catalogo[id]?.nombre ?? id}
             hist={anterior[id] ?? []} hechas={hechasDe(id)} abierto={enFoco === id}
-            alternar={() => setActivo(enFoco === id ? '' : id)}
+            alternar={() => setActivo(enFoco === id ? null : id)}
             registrar={(c, r) => registrar(id, c, r)}
             borrar={sid => acciones.borrar.mutate(sid)}
             nota={entreno.notas[id] ?? ''}

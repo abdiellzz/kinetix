@@ -28,8 +28,16 @@ export default function CoachPage() {
   const [apagado, setApagado] = useState<string | null>(null);
   const [avisos, setAvisos] = useState<string[]>([]);
   const fin = useRef<HTMLDivElement>(null);
+  const cajaTexto = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => { fin.current?.scrollIntoView({ block: 'end' }); }, [mensajes.data?.length, enCurso?.texto, enCurso?.propuestas.length]);
+  useEffect(() => { fin.current?.scrollIntoView({ block: 'end' }); }, [mensajes.data, enCurso?.texto, enCurso?.propuestas.length]);
+  // El textarea crece con el texto (hasta 5 líneas) en vez de cortarlo.
+  useEffect(() => {
+    const el = cajaTexto.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+  }, [texto]);
 
   const nombreEj = (id: string) => plan.data?.plan.ejercicios[id]?.nombre ?? id;
 
@@ -116,6 +124,7 @@ export default function CoachPage() {
         {avisos.length > 0 && <p className="avisos">Le aviso al coach: {avisos.join(' · ')}</p>}
         <textarea
           rows={1} value={texto} placeholder="Escribe al coach…" aria-label="Mensaje"
+          ref={cajaTexto}
           onChange={e => setTexto(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer: fine)').matches) { e.preventDefault(); mandar(texto); } }}
         />
@@ -132,11 +141,12 @@ function Burbujas({ m, nombreEj, decidir, enCurso }: {
   const bloques = Array.isArray(m.contenido) ? m.contenido : [];
   if (m.rol === 'user') {
     // el bloque de contexto (fecha y memoria) lo agrega la función: no se muestra
+    const esContexto = (t: string) => t.startsWith('(Hoy es ');
     const texto = bloques
-      .filter((b): b is { type: 'text'; text: string } => b.type === 'text' && !/^\(Hoy es [^)]*\)(\n\[Memoria[\s\S]*)?$/.test(String(b.text)))
+      .filter((b): b is { type: 'text'; text: string } => b.type === 'text' && !esContexto(String(b.text)))
       .map(b => b.text).join('\n');
     if (!texto) return null; // resultados de herramientas: no se muestran
-    const limpio = texto.replace(/^\(Hoy es [^)]*\)\n\n/, '');
+    const limpio = texto.startsWith('(Hoy es ') ? texto.replace(/^\(Hoy es [^)]*\)\n\n/, '') : texto;
     const aviso = limpio.match(/^\[La app: (.*?)\]\n\n/);
     return (
       <>
@@ -181,7 +191,7 @@ function Texto({ t }: { t: string }) {
   const cerrar = () => { if (lista.length) { out.push(<ul key={`l${out.length}`}>{lista}</ul>); lista = []; } };
   lineas.forEach((l, i) => {
     const m = l.match(/^\s*[-•*]\s+(.*)/);
-    if (m) { lista.push(<li key={i}>{negrita(m[1])}</li>); return; }
+    if (m?.[1] != null) { lista.push(<li key={i}>{negrita(m[1])}</li>); return; }
     cerrar();
     if (l.trim()) out.push(<p key={i}>{negrita(l.replace(/^#+\s*/, ''))}</p>);
   });

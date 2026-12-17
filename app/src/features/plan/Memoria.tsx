@@ -1,8 +1,23 @@
 import { useState } from 'react';
-import { useEditarMemoria, useMemoria } from '../../datos/memoria';
+import { useEditarMemoria, useMemoria, type Recuerdo } from '../../datos/memoria';
 import { isoLocal } from '../../dominio/progresion';
 import { fmtFechaCorta } from '../../shared/lib/formato';
 import { Cargando, Fallo, Tarjeta } from '../../shared/ui/ui';
+
+function Fila({ m, hoy, borrar, ocupado }: { m: Recuerdo; hoy: string; borrar: (id: string) => void; ocupado: boolean }) {
+  return (
+    <li className="fila">
+      <div>
+        <span>{m.texto}</span>
+        <span className="sub">
+          {m.origen === 'coach' ? 'Del coach' : 'Escrito por ti'} · {fmtFechaCorta(m.created_at.slice(0, 10))}
+          {m.hasta && <> · {m.hasta < hoy ? 'venció' : 'hasta'} {fmtFechaCorta(m.hasta)}</>}
+        </span>
+      </div>
+      <button className="quitar" onClick={() => borrar(m.id)} disabled={ocupado} aria-label="Olvidar">Olvidar</button>
+    </li>
+  );
+}
 
 // Lo que el coach recuerda entre conversaciones. Entra por propuesta del coach (confirmada) o escrito aquí.
 export default function Memoria() {
@@ -17,25 +32,12 @@ export default function Memoria() {
   const vigentes = memoria.data.filter(m => !m.hasta || m.hasta >= hoy);
   const vencidas = memoria.data.filter(m => m.hasta && m.hasta < hoy);
 
-  const Fila = ({ m }: { m: (typeof memoria.data)[number] }) => (
-    <li className="fila">
-      <div>
-        <span>{m.texto}</span>
-        <span className="sub">
-          {m.origen === 'coach' ? 'Del coach' : 'Escrito por ti'} · {fmtFechaCorta(m.created_at.slice(0, 10))}
-          {m.hasta && <> · {m.hasta < hoy ? 'venció' : 'hasta'} {fmtFechaCorta(m.hasta)}</>}
-        </span>
-      </div>
-      <button className="quitar" onClick={() => borrar.mutate(m.id)} disabled={borrar.isPending} aria-label="Olvidar">Olvidar</button>
-    </li>
-  );
-
   return (
     <>
       <p className="pie-grafica sangria">El coach lee esto al empezar cada conversación. Lo temporal deja de contar solo cuando vence.</p>
       <Tarjeta>
         <ul className="lista">
-          {vigentes.map(m => <Fila key={m.id} m={m} />)}
+          {vigentes.map(m => <Fila key={m.id} m={m} hoy={hoy} borrar={id => borrar.mutate(id)} ocupado={borrar.isPending} />)}
           {!vigentes.length && <li className="vacio">Todavía no hay nada. Cuando le cuentes algo al coach que deba recordar, te lo propone aquí.</li>}
         </ul>
       </Tarjeta>
@@ -51,7 +53,7 @@ export default function Memoria() {
       {vencidas.length > 0 && (
         <>
           <h2 className="seccion">Vencidas</h2>
-          <Tarjeta className="pasada"><ul className="lista">{vencidas.map(m => <Fila key={m.id} m={m} />)}</ul></Tarjeta>
+          <Tarjeta className="pasada"><ul className="lista">{vencidas.map(m => <Fila key={m.id} m={m} hoy={hoy} borrar={id => borrar.mutate(id)} ocupado={borrar.isPending} />)}</ul></Tarjeta>
         </>
       )}
     </>

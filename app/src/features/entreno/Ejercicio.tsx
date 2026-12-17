@@ -22,8 +22,26 @@ export default function Ejercicio(p: Props) {
   // sugerencia: lo último de hoy; si no, lo de la última vez a esa carga; si no, el piso del rango
   const previa = p.hechas[p.hechas.length - 1];
   const repsUltima = ultima && meta === cargaDeTrabajo(ultima.sets) ? ultima.sets.find(s => s.carga === meta)?.reps : undefined;
-  const [carga, setCarga] = useState<number | null>(previa?.carga ?? meta);
-  const [reps, setReps] = useState(previa?.reps ?? repsUltima ?? ej.reps[0]);
+  // Sugerencia que debe mostrarse salvo que el usuario haya tocado los pasos a mano.
+  const sugeridaCarga = previa?.carga ?? meta;
+  const repBase = ej.reps[0];
+  const sugeridaReps = previa?.reps ?? repsUltima ?? repBase;
+  const [carga, setCarga] = useState<number | null>(sugeridaCarga);
+  const [reps, setReps] = useState(sugeridaReps);
+  const [tocoCarga, setTocoCarga] = useState(false);
+  const [tocoReps, setTocoReps] = useState(false);
+  // Ajuste durante el render (patrón de React para "props que cambian"): si cambia la
+  // sugerencia y el usuario no la editó a mano, se actualiza sin efecto intermedio.
+  const [cargaPrevia, setCargaPrevia] = useState(sugeridaCarga);
+  if (cargaPrevia !== sugeridaCarga) {
+    setCargaPrevia(sugeridaCarga);
+    if (!tocoCarga) setCarga(sugeridaCarga);
+  }
+  const [repsPrevias, setRepsPrevias] = useState(sugeridaReps);
+  if (repsPrevias !== sugeridaReps) {
+    setRepsPrevias(sugeridaReps);
+    if (!tocoReps) setReps(sugeridaReps);
+  }
   const [guardando, setGuardando] = useState(false);
   const [opciones, setOpciones] = useState(false);
   const [editandoNota, setEditandoNota] = useState(false);
@@ -35,7 +53,14 @@ export default function Ejercicio(p: Props) {
 
   async function confirmar() {
     setGuardando(true);
-    try { await p.registrar(carga, reps); } finally { setGuardando(false); }
+    try {
+      await p.registrar(carga, reps);
+      // registró: la sugerencia vuelve a seguir el plan/la última serie
+      setTocoCarga(false);
+      setTocoReps(false);
+    } finally {
+      setGuardando(false);
+    }
   }
 
   return (
@@ -82,7 +107,7 @@ export default function Ejercicio(p: Props) {
           const s = p.hechas[i];
           if (!s) return <span key={i} className="serie" />;
           return (
-            <button key={s.id} className="serie hecha" disabled={!p.abierto} onClick={() => p.borrar(s.id)} aria-label={p.abierto ? 'Borrar serie' : undefined}>
+            <button key={s.id} className="serie hecha" disabled={!p.abierto} onClick={() => p.borrar(s.id)} aria-label={p.abierto ? `Borrar serie ${s.carga == null ? '' : `${s.carga}×`}${s.reps}` : undefined}>
               {s.carga == null ? '' : `${s.carga}×`}{s.reps}{p.abierto && <i> ✕</i>}
             </button>
           );
@@ -92,11 +117,11 @@ export default function Ejercicio(p: Props) {
       {p.abierto && (
         <div className={`entrada ${ej.carga == null ? 'sin-carga' : ''}`}>
           {ej.carga != null && (
-            <Paso etiqueta="lb" valor={carga ?? 0} menos={() => setCarga(Math.max(0, (carga ?? 0) - paso))} mas={() => setCarga((carga ?? 0) + paso)} />
+            <Paso etiqueta="lb" valor={carga ?? 0} menos={() => { setTocoCarga(true); setCarga(Math.max(0, (carga ?? 0) - paso)); }} mas={() => { setTocoCarga(true); setCarga((carga ?? 0) + paso); }} />
           )}
-          <Paso etiqueta="reps" valor={reps} menos={() => setReps(Math.max(0, reps - 1))} mas={() => setReps(reps + 1)} />
+          <Paso etiqueta="reps" valor={reps} menos={() => { setTocoReps(true); setReps(Math.max(0, reps - 1)); }} mas={() => { setTocoReps(true); setReps(reps + 1); }} />
           <button className="confirmar" onClick={confirmar} disabled={guardando} aria-label="Registrar serie">{guardando ? '…' : '✓'}</button>
-          {p.plan.ejercicios[p.id].nota && <p className="nota">{p.plan.ejercicios[p.id].nota}</p>}
+          {p.plan.ejercicios[p.id]?.nota && <p className="nota">{p.plan.ejercicios[p.id]?.nota}</p>}
           {notaAnterior && <p className="nota">La vez pasada: “{notaAnterior}”</p>}
           <p className="nota">Meta: {objetivo(ej.series, ej.reps[1])} · {ev.detalle}</p>
         </div>

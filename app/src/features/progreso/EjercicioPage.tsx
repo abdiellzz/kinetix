@@ -27,7 +27,7 @@ export default function EjercicioPage() {
       <Tarjeta className="relleno">
         <p className="estado"><Pastilla ev={ev} /> {ev.detalle}</p>
         {ej.carga == null
-          ? <Grafica puntos={regs.map((r, i) => ({ fecha: r.fecha, valor: repsTotales[i] }))} unidad="reps totales" />
+          ? <Grafica puntos={regs.flatMap((r, i) => { const v = repsTotales[i]; return v === undefined ? [] : [{ fecha: r.fecha, valor: v }]; })} unidad="reps totales" />
           : <Grafica puntos={puntos} unidad="lb" />}
         <p className="pie-grafica">{ej.carga == null ? 'Repeticiones totales por sesión' : 'Carga de trabajo por sesión (la que más series acumula)'}</p>
         {ej.nota && <p className="nota-ej">{ej.nota}</p>}

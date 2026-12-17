@@ -57,7 +57,8 @@ export function promediosSemanales(pesos: Peso[]) {
   for (const p of pesos) {
     const d = new Date(p.fecha + 'T12:00:00');
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-    const lunes = d.toISOString().slice(0, 10);
+    // Fecha local del lunes (toISOString es UTC y puede caer en el día anterior).
+    const lunes = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     grupos.set(lunes, [...(grupos.get(lunes) ?? []), p.lb]);
   }
   return [...grupos.entries()].map(([semana, v]) => ({ semana, promedio: Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10, n: v.length }));

@@ -16,6 +16,7 @@ export default function Entreno() {
       <p className="intro">Bloque desde el {new Date(p.inicio + 'T12:00').toLocaleDateString('es-PA', { day: 'numeric', month: 'long' })}. Toca un ejercicio para cambiar su carga o su rango.</p>
       {p.ciclo.map(sid => {
         const s = p.sesiones[sid];
+        if (!s) return null;
         return (
           <div key={sid}>
             <h2 className="seccion">{s.nombre}{s.dia && ` · ${s.dia}`}</h2>
@@ -23,15 +24,17 @@ export default function Entreno() {
               <ul className="lista">
                 {s.ejercicios.map(r => {
                   const id = typeof r === 'string' ? r : r.id;
-                  const ej = ejercicioEn(p, sid, id);
+                  const ej = ejercicioEn(p, sid, id); // lanza si el id no existe: base garantizada abajo
+                  const base = p.ejercicios[id];
                   const clave = `${sid}:${id}`;
+                  if (!base) return null;
                   return (
                     <li key={id}>
                       <button className="fila" onClick={() => setEditando(editando === clave ? null : clave)} aria-expanded={editando === clave}>
-                        <div><b>{ej.nombre}</b><span className="sub">{ej.series} × {ej.reps[0]}–{ej.reps[1]}{ej.paso ? ` · sube de ${ej.paso} en ${ej.paso}` : ''}</span></div>
+                        <div><b>{ej.nombre}</b><span className="sub">{ej.series} × {ej.reps[0]}–{ej.reps[1]}{ej.paso ? ` · paso ${ej.paso} lb` : ''}</span></div>
                         <span className="valor">{fmtCarga(ej.carga)}</span>
                       </button>
-                      {editando === clave && <Editor id={id} ej={p.ejercicios[id]} cerrar={() => setEditando(null)} />}
+                      {editando === clave && <Editor id={id} ej={base} cerrar={() => setEditando(null)} />}
                     </li>
                   );
                 })}

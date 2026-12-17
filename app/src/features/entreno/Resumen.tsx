@@ -24,11 +24,11 @@ export default function Resumen(p: Props) {
         <ul className="lista">
           {filas.map(f => {
             const prop = f.ev.propuesta;
-            const pendiente = prop != null && !f.ev.aplicada && p.plan.ejercicios[f.id].carga !== prop;
+            const pendiente = prop != null && !f.ev.aplicada && p.plan.ejercicios[f.id]?.carga !== prop;
             return (
               <li key={f.id} className="fila">
                 <div>
-                  <b>{p.plan.ejercicios[f.id].nombre}</b>
+                  <b>{p.plan.ejercicios[f.id]?.nombre ?? f.id}</b>
                   <span className="sub">{fmtSets(f.sets)} · <Pastilla ev={f.ev} /> {f.ev.detalle}</span>
                   {p.notas[f.id] && <span className="sub">“{p.notas[f.id]}”</span>}
                 </div>

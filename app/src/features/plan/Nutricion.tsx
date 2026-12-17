@@ -38,7 +38,7 @@ export default function Nutricion() {
             <span className="valor">{t.subtotal.kcal}<small className="unidad"> kcal</small></span>
           </summary>
           <ul className="items">
-            {t.items.map((i, k) => <li key={k}><span>{nombre(i.alimento)}</span><span>{i.cantidad} {i.unidad}{i.nota ? ` · ${i.nota}` : ''}</span></li>)}
+            {t.items.map((i, k) => <li key={`${i.alimento}-${k}`}><span>{nombre(i.alimento)}</span><span>{i.cantidad} {i.unidad}{i.nota ? ` · ${i.nota}` : ''}</span></li>)}
           </ul>
           {t.nota && <p className="pie-grafica sangria">{t.nota}</p>}
         </details>
@@ -54,14 +54,14 @@ export default function Nutricion() {
       <h2 className="seccion">Snacks</h2>
       <Tarjeta>
         <ul className="lista">
-          {n.snacks.map(s => <li key={s.nombre} className="fila"><div><b>{s.nombre}</b><span className="sub">{s.cantidad}{s.sin_nevera ? ' · sin nevera' : ''}{s.nota ? ` · ${s.nota}` : ''}</span></div><span className="valor">{s.kcal}</span></li>)}
+          {n.snacks.map((s, k) => <li key={`${s.nombre}-${k}`} className="fila"><div><b>{s.nombre}</b><span className="sub">{s.cantidad}{s.sin_nevera ? ' · sin nevera' : ''}{s.nota ? ` · ${s.nota}` : ''}</span></div><span className="valor">{s.kcal}</span></li>)}
         </ul>
       </Tarjeta>
 
       <h2 className="seccion">Intercambios</h2>
       <Tarjeta>
         <ul className="lista">
-          {n.intercambios.map(i => <li key={i.base} className="fila"><div><b>{i.base} <small className="unidad">≈ {i.aprox}</small></b><span className="sub">{i.equivalentes.join(' · ')}</span></div></li>)}
+          {n.intercambios.map((i, k) => <li key={`${i.base}-${k}`} className="fila"><div><b>{i.base} <small className="unidad">≈ {i.aprox}</small></b><span className="sub">{i.equivalentes.join(' · ')}</span></div></li>)}
         </ul>
       </Tarjeta>
 
@@ -70,7 +70,7 @@ export default function Nutricion() {
           <h2 className="seccion">Si el peso no se mueve</h2>
           <Tarjeta>
             <ul className="lista">
-              {n.perilla.escalones.map(e => <li key={e.como} className="fila"><div><b>+{e.kcal} kcal</b><span className="sub">{e.como}</span></div></li>)}
+              {n.perilla.escalones.map((e, k) => <li key={`${e.kcal}-${k}`} className="fila"><div><b>+{e.kcal} kcal</b><span className="sub">{e.como}</span></div></li>)}
             </ul>
           </Tarjeta>
         </>
@@ -79,7 +79,7 @@ export default function Nutricion() {
       <h2 className="seccion">Suplementos</h2>
       <Tarjeta>
         <ul className="lista">
-          {n.suplementos.map(s => <li key={s.nombre} className="fila"><div><b>{s.nombre}</b><span className="sub">{s.veredicto}{s.dosis ? ` · ${s.dosis}` : ''}</span></div></li>)}
+          {n.suplementos.map((s, k) => <li key={`${s.nombre}-${k}`} className="fila"><div><b>{s.nombre}</b><span className="sub">{s.veredicto}{s.dosis ? ` · ${s.dosis}` : ''}</span></div></li>)}
         </ul>
       </Tarjeta>
     </>

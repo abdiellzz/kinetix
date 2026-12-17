@@ -8,7 +8,7 @@ type Props = {
   empezar: (sesionId: string | null) => void; ocupado: boolean;
 };
 
-const ids = (plan: Plan, sid: string) => plan.sesiones[sid].ejercicios.map(r => (typeof r === 'string' ? r : r.id));
+const ids = (plan: Plan, sid: string) => (plan.sesiones[sid]?.ejercicios ?? []).map(r => (typeof r === 'string' ? r : r.id));
 
 function haceCuanto(hoy: string, fecha: string) {
   const d = Math.round((Date.parse(hoy) - Date.parse(fecha)) / 86400000);
@@ -25,6 +25,7 @@ export default function Rutinas({ plan, hoy, hist, entrenos, empezar, ocupado }:
       <h2 className="seccion">Rutinas</h2>
       {plan.ciclo.map(sid => {
         const s = plan.sesiones[sid];
+        if (!s) return null;
         const lista = ids(plan, sid);
         const ultima = entrenos.filter(e => e.sesion_id === sid).at(-1);
         const deHoy = sugerida?.id === sid && sugerida.fecha === hoy;
@@ -54,7 +55,7 @@ export default function Rutinas({ plan, hoy, hist, entrenos, empezar, ocupado }:
                   })}
                 </ul>
                 <div className="rutina-pie">
-                  <button className="boton primario ancho" disabled={ocupado} onClick={() => empezar(sid)}>Empezar {s.nombre.split('·')[0].trim()}</button>
+                  <button className="boton primario ancho" disabled={ocupado} onClick={() => empezar(sid)}>Empezar {s.nombre.split('·')[0]?.trim()}</button>
                 </div>
               </>
             )}

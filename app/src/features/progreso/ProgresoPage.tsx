@@ -19,12 +19,13 @@ export default function ProgresoPage() {
   return (
     <Pantalla titulo="Progreso" sobre={`${hist.data.entrenos.length} entrenos desde el ${new Date(p.inicio + 'T12:00').toLocaleDateString('es-PA', { day: 'numeric', month: 'short' })}`}>
       {p.ciclo.map(sid => {
-        const ids = p.sesiones[sid].ejercicios.map(r => (typeof r === 'string' ? r : r.id)).filter(id => !vistos.has(id));
+        const s = p.sesiones[sid];
+        const ids = (s?.ejercicios ?? []).map(r => (typeof r === 'string' ? r : r.id)).filter(id => !vistos.has(id));
         ids.forEach(id => vistos.add(id));
         if (!ids.length) return null;
         return (
           <div key={sid}>
-            <h2 className="seccion">{p.sesiones[sid].nombre}</h2>
+            <h2 className="seccion">{s?.nombre ?? sid}</h2>
             <Tarjeta>
               <ul className="lista">
                 {ids.map(id => {
@@ -36,13 +37,13 @@ export default function ProgresoPage() {
                     <li key={id}>
                       <Link to={`/progreso/${id}`} className="fila">
                         <div>
-                          <b>{p.ejercicios[id].nombre}</b>
+                          <b>{p.ejercicios[id]?.nombre ?? id}</b>
                           <span className="sub">
                             {u ? <>{fmtSets(u.sets)} · <Pastilla ev={evaluar(p, id, regs, sid)} /></> : 'sin registros en este bloque'}
                           </span>
                         </div>
                         <span className="valor">
-                          {fmtCarga(p.ejercicios[id].carga)}
+                          {fmtCarga(p.ejercicios[id]?.carga ?? null)}
                           {delta !== 0 && <small className={delta > 0 ? 'delta sube' : 'delta baja'}>{delta > 0 ? '+' : ''}{delta}</small>}
                         </span>
                       </Link>

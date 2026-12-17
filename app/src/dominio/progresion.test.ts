@@ -74,3 +74,27 @@ describe('sesionDelDia', () => {
     expect(sesionDelDia(plan, '2026-12-13', false)).toEqual({ id: 'torso-a', fecha: '2026-12-14' });
   });
 });
+
+describe('cargaDeTrabajo', () => {
+  it('vacío o todo corporal → null', () => {
+    expect(cargaDeTrabajo([])).toBeNull();
+    expect(cargaDeTrabajo([{ carga: null, reps: 8 }, { carga: null, reps: 7 }])).toBeNull();
+  });
+  it('empate → la mayor', () => {
+    expect(cargaDeTrabajo([{ carga: 45, reps: 8 }, { carga: 50, reps: 6 }, { carga: 50, reps: 5 }, { carga: 45, reps: 8 }])).toBe(50);
+  });
+});
+
+describe('guardas', () => {
+  it('ejercicioEn lanza si el id no existe', () => {
+    expect(() => evaluar(plan, 'no-existe', [], 'torso-a')).toThrow(/desconocido/);
+  });
+  it('peso corporal sin series registradas no da falso positivo', () => {
+    const ev = evaluar(plan, 'dominadas', [reg('2026-12-04', 'torso-b', [])], 'torso-b');
+    expect(ev).toMatchObject({ estado: 'nuevo', detalle: 'sin series registradas' });
+  });
+  it('ejercicio con carga en el plan pero solo series corporales → nuevo', () => {
+    const ev = evaluar(plan, 'jalon', [reg('2026-12-07', 'torso-a', [[null, 9]])], 'torso-a');
+    expect(ev).toMatchObject({ estado: 'nuevo', detalle: 'sin dato a 100 lb' });
+  });
+});

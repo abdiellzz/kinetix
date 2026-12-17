@@ -1,23 +1,34 @@
 // Rutas de la app. Cada función nueva agrega su ruta acá y, si va en la barra, su pestaña en Layout.
+// Cada pantalla va en su propio chunk: la primera carga no trae el coach ni el plan.
+/* oxlint-disable react/only-export-components */
+import { Suspense, lazy } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
 import Layout from './Layout';
-import HoyPage from '../features/entreno/HoyPage';
-import ProgresoPage from '../features/progreso/ProgresoPage';
-import EjercicioPage from '../features/progreso/EjercicioPage';
-import CoachPage from '../features/coach/CoachPage';
-import CuerpoPage from '../features/cuerpo/CuerpoPage';
-import PlanPage from '../features/plan/PlanPage';
+import { Cargando } from '../shared/ui/ui';
+
+const HoyPage = lazy(() => import('../features/entreno/HoyPage'));
+const ProgresoPage = lazy(() => import('../features/progreso/ProgresoPage'));
+const EjercicioPage = lazy(() => import('../features/progreso/EjercicioPage'));
+const CoachPage = lazy(() => import('../features/coach/CoachPage'));
+const CuerpoPage = lazy(() => import('../features/cuerpo/CuerpoPage'));
+const PlanPage = lazy(() => import('../features/plan/PlanPage'));
+
+const conCarga = (C: React.ComponentType) => (
+  <Suspense fallback={<Cargando />}>
+    <C />
+  </Suspense>
+);
 
 export const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { index: true, element: <HoyPage /> },
-      { path: 'progreso', element: <ProgresoPage /> },
-      { path: 'progreso/:ejercicioId', element: <EjercicioPage /> },
-      { path: 'coach', element: <CoachPage /> },
-      { path: 'cuerpo', element: <CuerpoPage /> },
-      { path: 'plan', element: <PlanPage /> },
+      { index: true, element: conCarga(HoyPage) },
+      { path: 'progreso', element: conCarga(ProgresoPage) },
+      { path: 'progreso/:ejercicioId', element: conCarga(EjercicioPage) },
+      { path: 'coach', element: conCarga(CoachPage) },
+      { path: 'cuerpo', element: conCarga(CuerpoPage) },
+      { path: 'plan', element: conCarga(PlanPage) },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

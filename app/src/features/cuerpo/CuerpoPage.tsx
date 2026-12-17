@@ -28,7 +28,10 @@ function SeccionPeso() {
   const borrar = useBorrarPeso();
   const ultimo = pesos.data?.[pesos.data.length - 1];
   const [lb, setLb] = useState<number | null>(null);
+  // Punto de partida interactivo. Si no hay registro previo y el usuario no tocó
+  // los botones, no se puede guardar: evita registrar un peso inventado.
   const valor = lb ?? ultimo?.lb ?? 150;
+  const listoParaGuardar = lb != null || ultimo != null;
 
   if (pesos.error) return <Fallo error={pesos.error} />;
   if (!pesos.data) return <Cargando />;
@@ -46,7 +49,7 @@ function SeccionPeso() {
             <p className="etiqueta">{yaHoy ? `Hoy registraste ${yaHoy.lb} lb` : 'Peso de hoy'}</p>
             <Paso etiqueta="lb" valor={valor} menos={() => setLb(Math.round((valor - 0.2) * 10) / 10)} mas={() => setLb(Math.round((valor + 0.2) * 10) / 10)} />
           </div>
-          <button className="boton ok grande" disabled={guardar.isPending} onClick={() => guardar.mutate({ fecha: hoy, lb: valor })}>
+          <button className="boton ok grande" disabled={guardar.isPending || !listoParaGuardar} onClick={() => guardar.mutate({ fecha: hoy, lb: valor })}>
             {yaHoy ? 'Corregir' : 'Guardar'}
           </button>
         </div>

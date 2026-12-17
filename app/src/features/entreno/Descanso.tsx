@@ -4,8 +4,19 @@ import { useEffect, useState } from 'react';
 export default function Descanso({ series, terminar }: { series: number; terminar: () => void }) {
   const [desde, setDesde] = useState(() => Date.now());
   const [ahora, setAhora] = useState(() => Date.now());
+  // Date.now() es impuro en render: el reinicio del cronómetro vive en el efecto.
+  // oxlint-disable-next-line react/set-state-in-effect
   useEffect(() => { setDesde(Date.now()); }, [series]);
-  useEffect(() => { const t = setInterval(() => setAhora(Date.now()), 1000); return () => clearInterval(t); }, []);
+  useEffect(() => {
+    // Pausa el tick cuando la app está oculta (ahorra batería en el gimnasio).
+    let t: ReturnType<typeof setInterval> | null = null;
+    const arrancar = () => { if (t == null) t = setInterval(() => setAhora(Date.now()), 1000); };
+    const parar = () => { if (t != null) { clearInterval(t); t = null; } };
+    const alCambiar = () => { if (document.hidden) parar(); else { setAhora(Date.now()); arrancar(); } };
+    arrancar();
+    document.addEventListener('visibilitychange', alCambiar);
+    return () => { parar(); document.removeEventListener('visibilitychange', alCambiar); };
+  }, []);
   const s = Math.max(0, Math.floor((ahora - desde) / 1000));
   return (
     <div className="descanso">
