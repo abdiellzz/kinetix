@@ -1,38 +1,42 @@
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useNavigate } from 'react-router';
 import './layout.css';
 
-// Íconos de trazo propio: livianos y sin dependencias.
 const ICONOS = {
-  hoy: <path d="M4 10h2v4H4zM7 8h2v8H7zM9 11h6v2H9zM15 8h2v8h-2zM18 10h2v4h-2z" />,
-  feed: <path d="M12 20.5S4.5 16 4.5 10.6A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7.5 2.6C19.5 16 12 20.5 12 20.5Z" fill="none" strokeWidth="2" strokeLinejoin="round" />,
-  progreso: <path d="M4 18 9 12l4 3 7-8M15 7h5v5" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />,
-  coach: <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" fill="none" strokeWidth="2" strokeLinejoin="round" />,
-  cuerpo: <path d="M6 20h12M8 20l1-11h6l1 11M12 4v5M9.5 6.5h5" fill="none" strokeWidth="2" strokeLinecap="round" />,
-  plan: <path d="M6 4h12v16H6zM9 9h6M9 13h6M9 17h3" fill="none" strokeWidth="2" strokeLinecap="round" />,
-  perfil: <path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM5 21a7 7 0 0 1 14 0" fill="none" strokeWidth="2" strokeLinecap="round" />,
+  hoy: <path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  feed: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
+  entrenar: <path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11" />,
+  progreso: <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />,
+  perfil: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7" /></>,
 };
 
-const PESTANAS = [
-  { a: '/', txt: 'Hoy', icono: ICONOS.hoy, fin: true },
-  { a: '/feed', txt: 'Feed', icono: ICONOS.feed },
-  { a: '/progreso', txt: 'Progreso', icono: ICONOS.progreso },
-  { a: '/coach', txt: 'Coach', icono: ICONOS.coach },
-  { a: '/cuerpo', txt: 'Cuerpo', icono: ICONOS.cuerpo },
-  { a: '/plan', txt: 'Plan', icono: ICONOS.plan },
-  { a: '/perfil', txt: 'Perfil', icono: ICONOS.perfil },
-];
+const TABS = [
+  { to: '/', label: 'Hoy', icon: ICONOS.hoy, end: true },
+  { to: '/feed', label: 'Feed', icon: ICONOS.feed },
+  { to: '/progreso', label: 'Progreso', icon: ICONOS.progreso },
+  { to: '/perfil', label: 'Perfil', icon: ICONOS.perfil },
+] as const;
 
 export default function Layout() {
+  const navigate = useNavigate();
   return (
     <>
       <Outlet />
-      <nav className="barra" aria-label="Secciones">
-        {PESTANAS.map(p => (
-          <NavLink key={p.a} to={p.a} end={p.fin} className={({ isActive }) => (isActive ? 'pestana activa' : 'pestana')}>
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor">{p.icono}</svg>
-            <span>{p.txt}</span>
-          </NavLink>
-        ))}
+      <nav className="dock" aria-label="Navegación principal">
+        <NavLink to={TABS[0].to} end className={({ isActive }) => isActive ? 'dock-tab activa' : 'dock-tab'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">{TABS[0].icon}</svg><span>{TABS[0].label}</span>
+        </NavLink>
+        <NavLink to={TABS[1].to} className={({ isActive }) => isActive ? 'dock-tab activa' : 'dock-tab'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">{TABS[1].icon}</svg><span>{TABS[1].label}</span><i className="dock-dot" aria-hidden="true" />
+        </NavLink>
+        <button className="dock-go" aria-label="Entrenar" onClick={() => navigate('/')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">{ICONOS.entrenar}</svg><b className="dock-go-label">Entrenar</b>
+        </button>
+        <NavLink to={TABS[2].to} className={({ isActive }) => isActive ? 'dock-tab activa' : 'dock-tab'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">{TABS[2].icon}</svg><span>{TABS[2].label}</span>
+        </NavLink>
+        <NavLink to={TABS[3].to} className={({ isActive }) => isActive ? 'dock-tab activa' : 'dock-tab'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">{TABS[3].icon}</svg><span>{TABS[3].label}</span>
+        </NavLink>
       </nav>
     </>
   );

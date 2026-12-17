@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { NavLink } from 'react-router';
 import { useHistorial, usePlan } from '../../datos/plan';
 import { Cargando, Fallo, Pantalla } from '../../shared/ui/ui';
 import { usePerfil } from '../social/api';
@@ -71,6 +72,11 @@ export default function PerfilPage() {
 
       <section className="pf-lista"><div className="pf-panel-cab"><div><span className="pf-eyebrow">TODAS LAS ZONAS</span><h2>Rangos por músculo</h2></div><span className="pf-dot">ÚLTIMOS 30 DÍAS</span></div>
         <div className="pf-musculos">{MUSCULOS.map(m => <button key={m.id} className={seleccionado === m.id ? 'pf-musculo seleccionado' : 'pf-musculo'} onClick={() => setSeleccionado(m.id)}><span className={`pf-mini ${estados[m.id]}`} /><span><b>{m.nombre}</b><small>{datos[m.id].series30} series · {niveles[m.id].nombre}</small></span><span className="pf-barra"><i style={{ width: `${niveles[m.id].nivel * 25}%` }} /></span><strong>{niveles[m.id].nivel}/4</strong></button>)}</div>
+      </section>
+      <section className="pf-herramientas" aria-label="Más herramientas">
+        <NavLink to="/cuerpo">Medidas corporales</NavLink>
+        <NavLink to="/plan">Plan y nutrición</NavLink>
+        <NavLink to="/coach">Coach</NavLink>
       </section>
       <p className="pf-nota">Los rangos reflejan volumen de entrenamiento de los últimos 30 días, no una evaluación médica ni una medida directa de fuerza.</p>
     </Pantalla>

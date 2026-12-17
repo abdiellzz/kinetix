@@ -487,7 +487,6 @@ function Perfil() {
 // ─── Page + nav ──────────────────────────────────────────────────────────
 export default function PrototipoPage() {
   const [pestaña, setPestaña] = useState<Pestaña>('hoy');
-  const idx = ({ hoy: 0, feed: 1, entrenar: 2, progreso: 3, perfil: 4 })[pestaña];
 
   return (
     <div className="px-app">
@@ -499,17 +498,18 @@ export default function PrototipoPage() {
         {pestaña === 'perfil' && <Perfil />}
       </div>
 
-      <nav className="px-nav" aria-label="Secciones del prototipo">
-        <div className="px-nav-indicador" style={{ transform: `translateX(${idx * 100}%)` }} />
-        {([['hoy', 'Hoy'], ['feed', 'Feed'], ['entrenar', 'Entrenar'], ['progreso', 'Progreso'], ['perfil', 'Perfil']] as const).map(([id, txt]) => (
-          <button
-            key={id}
-            className={pestaña === id ? 'px-nav-btn activa' : 'px-nav-btn'}
-            onClick={() => setPestaña(id)}
-            aria-current={pestaña === id}
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" aria-hidden="true">{ICONO[id]}</svg>
-            <span>{txt}</span>
+      <nav className="px-nav" aria-label="Navegación principal">
+        {([['hoy', 'Hoy'], ['feed', 'Feed']] as const).map(([id, txt]) => (
+          <button key={id} className={pestaña === id ? 'px-nav-btn activa' : 'px-nav-btn'} onClick={() => setPestaña(id)} aria-current={pestaña === id}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">{ICONO[id]}</svg><span>{txt}</span>{id === 'feed' && <i className="px-dock-dot" aria-hidden="true" />}
+          </button>
+        ))}
+        <button className={pestaña === 'entrenar' ? 'px-nav-go activo' : 'px-nav-go'} aria-label="Entrenar" aria-pressed={pestaña === 'entrenar'} onClick={() => setPestaña('entrenar')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">{ICONO.entrenar}</svg><b>Entrenar</b>
+        </button>
+        {([['progreso', 'Progreso'], ['perfil', 'Perfil']] as const).map(([id, txt]) => (
+          <button key={id} className={pestaña === id ? 'px-nav-btn activa' : 'px-nav-btn'} onClick={() => setPestaña(id)} aria-current={pestaña === id}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">{ICONO[id]}</svg><span>{txt}</span>
           </button>
         ))}
       </nav>
