@@ -83,9 +83,10 @@ export function usePerfil() {
   });
 }
 
-export function useFeed(modo: Modo) {
+export function useFeed(modo: Modo, enabled = true) {
   return useQuery({
     queryKey: ['feed', modo],
+    enabled,
     queryFn: async (): Promise<Post[]> => {
       const yo = await uid();
       const sigo = new Set(ok(await sb.from('seguidores').select('seguido').eq('seguidor', yo)).map(r => r.seguido));
@@ -113,6 +114,14 @@ export function useFeed(modo: Modo) {
       const perfiles = new Map(ok(pf).map(p => [p.user_id, p] as const));
       const likes = ok(lk);
       const coms = ok(cm);
+      const likesPorEntreno = new Map<string, number>();
+      const likedPorEntreno = new Set<string>();
+      const comentariosPorEntreno = new Map<string, number>();
+      for (const like of likes) {
+        likesPorEntreno.set(like.entreno_id, (likesPorEntreno.get(like.entreno_id) ?? 0) + 1);
+        if (like.user_id === yo) likedPorEntreno.add(like.entreno_id);
+      }
+      for (const comentario of coms) comentariosPorEntreno.set(comentario.entreno_id, (comentariosPorEntreno.get(comentario.entreno_id) ?? 0) + 1);
       const filasSeries = ok(sr);
       const porEntreno = new Map<string, typeof filasSeries>();
       for (const serie of filasSeries) {
@@ -136,9 +145,10 @@ export function useFeed(modo: Modo) {
           const anterior = mejores.get(key);
           const esPR = Number.isFinite(cargaMax) && (anterior == null || cargaMax > anterior);
           if (Number.isFinite(cargaMax)) mejores.set(key, Math.max(anterior ?? -Infinity, cargaMax));
+          const indiceUltimaCargaMax = filas.findLastIndex(x => x.carga != null && Number(x.carga) === cargaMax);
           detalle.push({
             ejercicioId,
-            sets: filas.map((x, i) => ({ carga: x.carga == null ? null : Number(x.carga), reps: x.reps, pr: esPR && Number(x.carga) === cargaMax && i === filas.map(y => Number(y.carga)).lastIndexOf(cargaMax) })),
+            sets: filas.map((x, i) => ({ carga: x.carga == null ? null : Number(x.carga), reps: x.reps, pr: esPR && i === indiceUltimaCargaMax })),
           });
         }
         seriesEntreno.set(f.id, detalle);
@@ -155,9 +165,9 @@ export function useFeed(modo: Modo) {
         nombre: perfiles.get(f.user_id)?.nombre ?? '',
         esMio: f.user_id === yo,
         seguido: f.user_id !== yo && sigo.has(f.user_id),
-        likes: likes.filter(l => l.entreno_id === f.id).length,
-        liked: likes.some(l => l.entreno_id === f.id && l.user_id === yo),
-        comentarios: coms.filter(c => c.entreno_id === f.id).length,
+        likes: likesPorEntreno.get(f.id) ?? 0,
+        liked: likedPorEntreno.has(f.id),
+        comentarios: comentariosPorEntreno.get(f.id) ?? 0,
         publico: f.publico,
         nota: f.nota,
         racha: rachas.get(f.user_id) ?? 0,

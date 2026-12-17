@@ -9,7 +9,7 @@ export default function FeedPage() {
   const [aviso, setAviso] = useState('');
   const [hiloInicial, setHiloInicial] = useState(() => new URLSearchParams(location.search).get('entreno'));
   const siguiendo = useFeed('siguiendo');
-  const descubrir = useFeed('descubrir');
+  const descubrir = useFeed('descubrir', modo === 'descubrir' || !!hiloInicial);
   const existeEnSiguiendo = siguiendo.data?.some(p => p.id === hiloInicial) ?? false;
   const existeEnDescubrir = descubrir.data?.some(p => p.id === hiloInicial) ?? false;
   const modoVisible = hiloInicial && existeEnDescubrir && !existeEnSiguiendo ? 'descubrir' : modo;
@@ -35,7 +35,7 @@ export default function FeedPage() {
               {v === 'siguiendo' ? 'Siguiendo' : 'Descubrir'}
             </button>
           ))}
-          <i className={modo === 'siguiendo' ? 'izquierda' : 'derecha'} />
+          <i className={modoVisible === 'siguiendo' ? 'izquierda' : 'derecha'} />
         </div>
 
         <button className="feed-comparte" onClick={() => setPublicar(true)}>
@@ -46,7 +46,7 @@ export default function FeedPage() {
         {feed.error && <Fallo error={feed.error} reintentar={() => void feed.refetch()} />}
         {feed.isPending && <Cargando />}
         {feed.data?.length === 0 && (
-          <p className="feed-vacio">{modo === 'siguiendo' ? 'Aún no sigues a nadie. Pasa a Descubrir para encontrar atletas.' : 'No hay entrenos públicos ahora mismo.'}</p>
+          <p className="feed-vacio">{modoVisible === 'siguiendo' ? 'Aún no sigues a nadie. Pasa a Descubrir para encontrar atletas.' : 'No hay entrenos públicos ahora mismo.'}</p>
         )}
         <div className="feed-linea">
           {feed.data?.map(post => <Entrada key={post.id} post={post} hiloInicial={post.id === hiloInicial} avisar={mensaje => { setAviso(mensaje); window.setTimeout(() => setAviso(''), 1800); }} />)}
@@ -66,6 +66,7 @@ function Entrada({ post, hiloInicial, avisar }: { post: Post; hiloInicial: boole
   const megusta = useMegusta();
   const seguir = useSeguir();
   const ejercicios = post.ejercicios ?? post.series.map(e => e.ejercicioId);
+  const seriesPorEjercicio = new Map(post.series.map(e => [e.ejercicioId, e.sets]));
   return (
     <article className={`feed-entry ${abierto ? 'hilo-abierto' : ''}`} ref={articleRef}>
       <div className="feed-avatar" aria-hidden="true">
@@ -82,8 +83,7 @@ function Entrada({ post, hiloInicial, avisar }: { post: Post; hiloInicial: boole
       <div className="feed-meta"><span>{post.minutos ?? '—'} min</span><span>{ejercicios.length} ejercicios</span><span>Racha de {post.racha} días</span></div>
       <div className="feed-ejercicios">
         {ejercicios.map((id, i) => {
-          const ejercicio = post.series.find(e => e.ejercicioId === id);
-          return <Ejercicio key={`${id}-${i}`} id={id} series={ejercicio?.sets ?? []} />;
+          return <Ejercicio key={`${id}-${i}`} id={id} series={seriesPorEjercicio.get(id) ?? []} />;
         })}
       </div>
       <div className="feed-acciones">
