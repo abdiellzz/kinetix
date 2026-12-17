@@ -435,32 +435,20 @@ const PERFIL_MUSCULOS = [
   { id: 'pantorrillas', nombre: 'Gemelos', anatomia: 'Gastrocnemio', series: 0, nivel: 0, fecha: 'sin sesiones', estado: 'sin-datos' },
 ];
 
-function laminaPrototipo(seleccionado: string) {
+function laminaPrototipo() {
   const doc = new DOMParser().parseFromString(LAMINA_MUSCULAR, 'image/svg+xml');
   const svg = doc.documentElement;
   for (const m of PERFIL_MUSCULOS) {
     svg.querySelectorAll(`[data-zone="${m.id}"]`).forEach(z => {
       z.setAttribute('data-heat', m.estado);
       z.setAttribute('fill', `url(#${m.estado === 'reciente' ? 'n3' : m.estado === 'activo' ? 'n2' : m.estado === 'antiguo' ? 'n1' : 'n0'})`);
-      z.setAttribute('fill', `url(#${m.estado === 'reciente' ? 'n3' : m.estado === 'activo' ? 'n2' : m.estado === 'antiguo' ? 'n1' : 'n0'})`);
-      z.setAttribute('data-selected', String(seleccionado === m.id));
-      z.setAttribute('role', 'button');
-      z.setAttribute('tabindex', '0');
-      z.setAttribute('aria-label', `${m.nombre}, ${m.series} series, nivel ${m.nivel} de 4`);
     });
   }
   return new XMLSerializer().serializeToString(svg);
 }
 
 function Perfil() {
-  const [seleccionado, setSeleccionado] = useState('pecho');
-  const musculo = PERFIL_MUSCULOS.find(m => m.id === seleccionado) ?? PERFIL_MUSCULOS[0]!;
-  const lamina = laminaPrototipo(seleccionado);
-  const elegirZona = (target: EventTarget) => {
-    const path = (target as Element).closest<SVGPathElement>('[data-zone]');
-    const id = path?.getAttribute('data-zone');
-    if (id) setSeleccionado(id);
-  };
+  const lamina = laminaPrototipo();
   return (
     <div className="px-pantalla px-perfil">
       <header className="px-titulo"><div><span className="px-perfil-overline">IDENTIDAD DE ENTRENAMIENTO</span><h1>Mi perfil</h1></div><span className="px-perfil-badge">✦ NIVEL 08</span></header>
@@ -470,16 +458,8 @@ function Perfil() {
       </section>
       <section className="px-card px-perfil-lamina px-entrada" style={{ '--orden': 1 } as React.CSSProperties}>
         <div className="px-perfil-cab"><div><h2 className="px-seccion">Tu mapa muscular</h2></div><span className="px-perfil-live">● ACTUALIZADO</span></div>
-        <div className="px-perfil-lamina-svg" dangerouslySetInnerHTML={{ __html: lamina }} onClick={e => elegirZona(e.target)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { elegirZona(e.target); e.preventDefault(); } }} />
+        <div className="px-perfil-lamina-svg" dangerouslySetInnerHTML={{ __html: lamina }} />
       </section>
-      <section className="px-card px-rango-card px-entrada" style={{ '--orden': 2 } as React.CSSProperties}>
-        <div className="px-rango-letra">{musculo.nombre.slice(0,1)}</div><div className="px-rango-datos"><span className="px-perfil-overline">RANGO MUSCULAR</span><h2>{musculo.nombre} <b>{musculo.nivel >= 3 ? 'Fuerte' : musculo.nivel ? 'Constante' : 'Por empezar'}</b></h2><p>{musculo.series} series este mes · {musculo.fecha}</p><div className="px-rango-segmentos">{[1,2,3,4].map(n=><i key={n} className={n <= musculo.nivel ? 'lleno' : ''}/>)}</div><small>{musculo.nivel === 0 ? 'Registra una sesión para activar esta zona' : `${musculo.nivel === 1 ? '1–7' : musculo.nivel === 2 ? '8–15' : '16+'} series en 30 días`}</small></div>
-      </section>
-      <section className="px-card px-entrada" style={{ '--orden': 3 } as React.CSSProperties}>
-        <div className="px-perfil-cab"><div><span className="px-perfil-overline">VISTA COMPLETA</span><h2 className="px-seccion">Rangos por zona</h2></div><span className="px-perfil-link">30 DÍAS</span></div>
-        <ul className="px-perfil-lista">{PERFIL_MUSCULOS.map(m=><li key={m.id}><button className={m.id === seleccionado ? 'px-perfil-zona elegida' : 'px-perfil-zona'} onClick={()=>setSeleccionado(m.id)}><i className={`px-z-${m.estado}`}/><span><b>{m.nombre}</b><small>{m.series} series · {m.series ? (m.nivel >= 3 ? 'Fuerte' : 'Constante') : 'Sin datos'}</small></span><div className="px-perfil-barra"><i style={{width:`${m.nivel*25}%`}}/></div><strong>{m.nivel}/4</strong></button></li>)}</ul>
-      </section>
-      <p className="px-perfil-nota">Rangos calculados con las series registradas del último mes; no representan una valoración médica.</p>
     </div>
   );
 }
