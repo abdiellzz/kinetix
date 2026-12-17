@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './prototipo.css';
 import './perfil-prototipo.css';
+import LAMINA_MUSCULAR from '../perfil/lamina-muscular.svg?raw';
 
 const ICONO = {
   hoy: <path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" />,
@@ -420,45 +421,45 @@ function Feed() {
 
 // ─── Pantalla: Perfil muscular ───────────────────────────────────────────
 const PERFIL_MUSCULOS = [
-  { id: 'pecho', nombre: 'Pecho', series: 18, nivel: 3, fecha: 'hace 2 días', estado: 'px-z-reciente' },
-  { id: 'espalda', nombre: 'Espalda', series: 14, nivel: 2, fecha: 'hace 3 días', estado: 'px-z-reciente' },
-  { id: 'hombros', nombre: 'Hombros', series: 8, nivel: 2, fecha: 'hace 2 días', estado: 'px-z-reciente' },
-  { id: 'brazos', nombre: 'Brazos', series: 12, nivel: 2, fecha: 'hace 2 días', estado: 'px-z-reciente' },
-  { id: 'abdomen', nombre: 'Abdomen', series: 4, nivel: 1, fecha: 'hace 9 días', estado: 'px-z-activo' },
-  { id: 'gluteos', nombre: 'Glúteos', series: 10, nivel: 2, fecha: 'hace 5 días', estado: 'px-z-reciente' },
-  { id: 'cuadriceps', nombre: 'Cuádriceps', series: 22, nivel: 3, fecha: 'hace 5 días', estado: 'px-z-reciente' },
-  { id: 'isquios', nombre: 'Isquiotibiales', series: 8, nivel: 2, fecha: 'hace 5 días', estado: 'px-z-reciente' },
-  { id: 'pantorrillas', nombre: 'Pantorrillas', series: 0, nivel: 0, fecha: 'sin sesiones', estado: 'px-z-vacio' },
+  { id: 'hombros', nombre: 'Hombros', anatomia: 'Deltoides', series: 14, nivel: 2, fecha: 'hace 2 días', estado: 'reciente' },
+  { id: 'pecho', nombre: 'Pecho', anatomia: 'Pectoral mayor', series: 18, nivel: 3, fecha: 'hace 2 días', estado: 'reciente' },
+  { id: 'biceps', nombre: 'Bíceps', anatomia: 'Bíceps braquial', series: 11, nivel: 2, fecha: 'hace 2 días', estado: 'reciente' },
+  { id: 'abdomen', nombre: 'Abdomen', anatomia: 'Recto abdominal y oblicuos', series: 6, nivel: 1, fecha: 'hace 9 días', estado: 'activo' },
+  { id: 'antebrazos', nombre: 'Antebrazo', anatomia: 'Flexores y extensores', series: 0, nivel: 0, fecha: 'sin sesiones', estado: 'sin-datos' },
+  { id: 'cuadriceps', nombre: 'Cuádriceps', anatomia: 'Cuádriceps femoral', series: 16, nivel: 3, fecha: 'hace 5 días', estado: 'reciente' },
+  { id: 'trapecio', nombre: 'Trapecio', anatomia: 'Trapecio', series: 0, nivel: 0, fecha: 'sin sesiones', estado: 'sin-datos' },
+  { id: 'espalda', nombre: 'Dorsal', anatomia: 'Dorsal ancho y redondo mayor', series: 17, nivel: 3, fecha: 'hace 3 días', estado: 'reciente' },
+  { id: 'triceps', nombre: 'Tríceps', anatomia: 'Tríceps braquial', series: 12, nivel: 2, fecha: 'hace 2 días', estado: 'reciente' },
+  { id: 'gluteos', nombre: 'Glúteo', anatomia: 'Glúteo mayor', series: 10, nivel: 2, fecha: 'hace 5 días', estado: 'reciente' },
+  { id: 'isquios', nombre: 'Femoral', anatomia: 'Isquiotibiales', series: 8, nivel: 2, fecha: 'hace 5 días', estado: 'reciente' },
+  { id: 'pantorrillas', nombre: 'Gemelos', anatomia: 'Gastrocnemio', series: 0, nivel: 0, fecha: 'sin sesiones', estado: 'sin-datos' },
 ];
+
+function laminaPrototipo(seleccionado: string) {
+  const doc = new DOMParser().parseFromString(LAMINA_MUSCULAR, 'image/svg+xml');
+  const svg = doc.documentElement;
+  for (const m of PERFIL_MUSCULOS) {
+    svg.querySelectorAll(`[data-zone="${m.id}"]`).forEach(z => {
+      z.setAttribute('data-heat', m.estado);
+      z.setAttribute('fill', `url(#${m.estado === 'reciente' ? 'n3' : m.estado === 'activo' ? 'n2' : m.estado === 'antiguo' ? 'n1' : 'n0'})`);
+      z.setAttribute('data-selected', String(seleccionado === m.id));
+      z.setAttribute('role', 'button');
+      z.setAttribute('tabindex', '0');
+      z.setAttribute('aria-label', `${m.nombre}, ${m.series} series, nivel ${m.nivel} de 4`);
+    });
+  }
+  return new XMLSerializer().serializeToString(svg);
+}
 
 function Perfil() {
   const [seleccionado, setSeleccionado] = useState('pecho');
   const musculo = PERFIL_MUSCULOS.find(m => m.id === seleccionado) ?? PERFIL_MUSCULOS[0]!;
-  const cuerpo = (lado: 'Frente' | 'Espalda') => (
-    <div className="px-cuerpo-fig">
-      <svg viewBox="0 0 120 310" role="img" aria-label={`Silueta de ${lado.toLowerCase()}`}>
-        <path className="px-cuerpo-base" d="M60 22a15 15 0 1 0 0 30 15 15 0 0 0 0-30M53 54h14l5 24 14 8 8 47-8 3-8-37-4 50 7 14-3 62-8 7 7 45-6 28h-9l-5-43-5-31-5 31-5 43h-9l-6-28 7-45-8-7-3-62 7-14-4-50-8 37-8-3 8-47 14-8Z" />
-        {(lado === 'Frente' ? [
-          ['hombros','M38 82q11-9 22-3l-2 15q-10 5-18-2Z'],['hombros','M62 79q10-6 21 3l-2 10q-8 7-18 2Z'],
-          ['pecho','M43 96q8-5 17-2v18q-8 4-16-1Z'],['pecho','M61 94q9-3 17 2l-1 15q-8 5-16 1Z'],
-          ['brazos','M33 96q5-4 9 1l-4 32-7-2Z'],['brazos','M78 97q4-5 9-1l2 31-7 2Z'],
-          ['abdomen','M46 116q14 4 28 0l-3 35q-12 5-22 0Z'],['cuadriceps','M45 158q8 3 15 0l-2 50q-8 3-14-2Z'],['cuadriceps','M62 158q7 3 14 0l1 48q-6 5-14 2Z'],
-          ['pantorrillas','M46 254q7 3 13 0l-2 37h-9Z'],['pantorrillas','M62 254q7 3 13 0l-2 37h-9Z'],
-        ] : [
-          ['hombros','M38 82q11-9 22-3l-2 15q-10 5-18-2Z'],['hombros','M62 79q10-6 21 3l-2 10q-8 7-18 2Z'],
-          ['espalda','M42 91q18-9 36 0l-3 33q-15 7-30 0Z'],['espalda','M45 126q15 5 30 0l-3 24q-12 6-24 0Z'],
-          ['brazos','M33 96q5-4 9 1l-4 32-7-2Z'],['brazos','M78 97q4-5 9-1l2 31-7 2Z'],
-          ['gluteos','M45 153q15-6 30 0l-2 25q-14 8-26 0Z'],['isquios','M46 180q7 3 14-1l-2 27q-8 4-14-1Z'],['isquios','M62 179q7 4 14 1l2 26q-6 5-14 1Z'],
-          ['pantorrillas','M46 254q7 3 13 0l-2 37h-9Z'],['pantorrillas','M62 254q7 3 13 0l-2 37h-9Z'],
-        ]).map(([id, path], i) => {
-          const entry = PERFIL_MUSCULOS.find(m => m.id === id);
-          return <path key={`${id}-${i}`} d={path as string} className={`px-cuerpo-zona ${entry?.estado ?? 'px-z-vacio'} ${seleccionado === id ? 'sel' : ''}`} onClick={() => setSeleccionado(id as string)} />;
-        })}
-        <path className="px-cuerpo-lineas" d="M60 55v96m-14 8h28m-17 1v54" />
-      </svg>
-      <span>{lado}</span>
-    </div>
-  );
+  const lamina = laminaPrototipo(seleccionado);
+  const elegirZona = (target: EventTarget) => {
+    const path = (target as Element).closest<SVGPathElement>('[data-zone]');
+    const id = path?.getAttribute('data-zone');
+    if (id) setSeleccionado(id);
+  };
   return (
     <div className="px-pantalla px-perfil">
       <header className="px-titulo"><div><span className="px-perfil-overline">IDENTIDAD DE ENTRENAMIENTO</span><h1>Mi perfil</h1></div><span className="px-perfil-badge">✦ NIVEL 08</span></header>
@@ -466,17 +467,16 @@ function Perfil() {
         <div className="px-perfil-avatar">A</div><div className="px-perfil-nombre"><h2>Alex Rivera</h2><span>@alex_entrena · 12 días de racha 🔥</span></div><span className="px-perfil-insignia">✦</span>
         <div className="px-perfil-stats"><span><b>24</b><small>entrenos</small></span><span><b>9</b><small>zonas activas</small></span><span><b>112</b><small>series · mes</small></span></div>
       </section>
-      <section className="px-card px-entrada" style={{ '--orden': 1 } as React.CSSProperties}>
-        <div className="px-perfil-cab"><div><span className="px-perfil-overline">MAPA MUSCULAR</span><h2 className="px-seccion">Cada sesión deja huella</h2></div><span className="px-perfil-live">● ACTUALIZADO</span></div>
-        <div className="px-cuerpos">{cuerpo('Frente')}<div className="px-cuerpo-ayuda">TOCA<br/>UNA ZONA</div>{cuerpo('Espalda')}</div>
-        <div className="px-perfil-leyenda"><span><i className="px-z-reciente"/>Últimos 7 días</span><span><i className="px-z-activo"/>Últimos 30 días</span><span><i className="px-z-vacio"/>Sin entrenar</span></div>
+      <section className="px-card px-perfil-lamina px-entrada" style={{ '--orden': 1 } as React.CSSProperties}>
+        <div className="px-perfil-cab"><div><span className="px-perfil-overline">LÁMINA PERSONAL</span><h2 className="px-seccion">Tu mapa muscular</h2></div><span className="px-perfil-live">● ACTUALIZADO</span></div>
+        <div className="px-perfil-lamina-svg" dangerouslySetInnerHTML={{ __html: lamina }} onClick={e => elegirZona(e.target)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { elegirZona(e.target); e.preventDefault(); } }} />
       </section>
       <section className="px-card px-rango-card px-entrada" style={{ '--orden': 2 } as React.CSSProperties}>
         <div className="px-rango-letra">{musculo.nombre.slice(0,1)}</div><div className="px-rango-datos"><span className="px-perfil-overline">RANGO MUSCULAR</span><h2>{musculo.nombre} <b>{musculo.nivel >= 3 ? 'Fuerte' : musculo.nivel ? 'Constante' : 'Por empezar'}</b></h2><p>{musculo.series} series este mes · {musculo.fecha}</p><div className="px-rango-segmentos">{[1,2,3,4].map(n=><i key={n} className={n <= musculo.nivel ? 'lleno' : ''}/>)}</div><small>{musculo.nivel === 0 ? 'Registra una sesión para activar esta zona' : `${musculo.nivel === 1 ? '1–7' : musculo.nivel === 2 ? '8–15' : '16+'} series en 30 días`}</small></div>
       </section>
       <section className="px-card px-entrada" style={{ '--orden': 3 } as React.CSSProperties}>
         <div className="px-perfil-cab"><div><span className="px-perfil-overline">VISTA COMPLETA</span><h2 className="px-seccion">Rangos por zona</h2></div><span className="px-perfil-link">30 DÍAS</span></div>
-        <ul className="px-perfil-lista">{PERFIL_MUSCULOS.map(m=><li key={m.id}><button className={m.id === seleccionado ? 'px-perfil-zona elegida' : 'px-perfil-zona'} onClick={()=>setSeleccionado(m.id)}><i className={m.estado}/><span><b>{m.nombre}</b><small>{m.series} series · {m.series ? (m.nivel >= 3 ? 'Fuerte' : 'Constante') : 'Sin datos'}</small></span><div className="px-perfil-barra"><i style={{width:`${m.nivel*25}%`}}/></div><strong>{m.nivel}/4</strong></button></li>)}</ul>
+        <ul className="px-perfil-lista">{PERFIL_MUSCULOS.map(m=><li key={m.id}><button className={m.id === seleccionado ? 'px-perfil-zona elegida' : 'px-perfil-zona'} onClick={()=>setSeleccionado(m.id)}><i className={`px-z-${m.estado}`}/><span><b>{m.nombre}</b><small>{m.series} series · {m.series ? (m.nivel >= 3 ? 'Fuerte' : 'Constante') : 'Sin datos'}</small></span><div className="px-perfil-barra"><i style={{width:`${m.nivel*25}%`}}/></div><strong>{m.nivel}/4</strong></button></li>)}</ul>
       </section>
       <p className="px-perfil-nota">Rangos calculados con las series registradas del último mes; no representan una valoración médica.</p>
     </div>

@@ -1,33 +1,39 @@
 import type { Registro } from '../../dominio/progresion';
 
 export const MUSCULOS = [
-  { id: 'pecho', nombre: 'Pecho', grupo: 'Torso' },
-  { id: 'espalda', nombre: 'Espalda', grupo: 'Torso' },
-  { id: 'hombros', nombre: 'Hombros', grupo: 'Torso' },
-  { id: 'brazos', nombre: 'Brazos', grupo: 'Torso' },
-  { id: 'abdomen', nombre: 'Abdomen', grupo: 'Torso' },
-  { id: 'gluteos', nombre: 'Glúteos', grupo: 'Pierna' },
-  { id: 'cuadriceps', nombre: 'Cuádriceps', grupo: 'Pierna' },
-  { id: 'isquios', nombre: 'Isquiotibiales', grupo: 'Pierna' },
-  { id: 'pantorrillas', nombre: 'Pantorrillas', grupo: 'Pierna' },
+  { id: 'hombros', nombre: 'Hombros', anatomia: 'Deltoides', grupo: 'Torso' },
+  { id: 'pecho', nombre: 'Pecho', anatomia: 'Pectoral mayor', grupo: 'Torso' },
+  { id: 'biceps', nombre: 'Bíceps', anatomia: 'Bíceps braquial', grupo: 'Brazos' },
+  { id: 'abdomen', nombre: 'Abdomen', anatomia: 'Recto abdominal y oblicuos', grupo: 'Torso' },
+  { id: 'antebrazos', nombre: 'Antebrazo', anatomia: 'Flexores y extensores', grupo: 'Brazos' },
+  { id: 'cuadriceps', nombre: 'Cuádriceps', anatomia: 'Cuádriceps femoral', grupo: 'Pierna' },
+  { id: 'trapecio', nombre: 'Trapecio', anatomia: 'Trapecio', grupo: 'Espalda' },
+  { id: 'espalda', nombre: 'Dorsal', anatomia: 'Dorsal ancho y redondo mayor', grupo: 'Espalda' },
+  { id: 'triceps', nombre: 'Tríceps', anatomia: 'Tríceps braquial', grupo: 'Brazos' },
+  { id: 'gluteos', nombre: 'Glúteo', anatomia: 'Glúteo mayor', grupo: 'Pierna' },
+  { id: 'isquios', nombre: 'Femoral', anatomia: 'Isquiotibiales', grupo: 'Pierna' },
+  { id: 'pantorrillas', nombre: 'Gemelos', anatomia: 'Gastrocnemio', grupo: 'Pierna' },
 ] as const;
 export type MusculoId = (typeof MUSCULOS)[number]['id'];
 export type ActividadMuscular = { series30: number; ultima: string | null };
 
-// Clasificación local de respaldo: el catálogo actual no guarda grupos musculares.
-// Los compuestos cuentan para sus grupos principales y secundarios.
+// El catálogo actual no guarda músculos: clasificación local por nombre; sirve también
+// como fallback hasta que cada ejercicio permita elegir sus grupos musculares.
 export function gruposDeEjercicio(nombre: string): MusculoId[] {
   const n = nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   if (/sentadilla|prensa|extension.*cuadriceps|zancada|step.?up/.test(n)) return ['cuadriceps', 'gluteos'];
   if (/curl femoral|peso muerto rumano|rumano|good morning|nordic/.test(n)) return ['isquios', 'gluteos'];
   if (/pantorrilla|talon|gemelo|calf/.test(n)) return ['pantorrillas'];
   if (/glute|hip thrust|patada/.test(n)) return ['gluteos'];
-  if (/press.*(banca|inclinado|declinado)|apertura|cruce|fly|fondos/.test(n)) return ['pecho', 'brazos'];
-  if (/remo|jalon|dominada|pull.?up|face pull/.test(n)) return ['espalda', 'brazos'];
-  if (/press.*(hombro|militar|overhead)|elevacion lateral|pajaros|deltoide/.test(n)) return ['hombros'];
-  if (/curl|extension.*triceps|triceps|biceps|martillo/.test(n)) return ['brazos'];
+  if (/press.*(banca|inclinado|declinado)|apertura|cruce|fly|fondos/.test(n)) return ['pecho', 'triceps'];
+  if (/press.*(hombro|militar|overhead)|elevacion lateral|pajaros|deltoide/.test(n)) return ['hombros', 'triceps'];
+  if (/remo|jalon|dominada|pull.?up/.test(n)) return ['espalda', 'biceps'];
+  if (/face.?pull|encogimiento|shrug|trapecio/.test(n)) return ['trapecio', 'espalda'];
+  if (/curl.*(muneca|wrist)|antebrazo|farmer.?walk/.test(n)) return ['antebrazos'];
+  if (/curl|biceps|martillo|predicador/.test(n)) return ['biceps'];
+  if (/extension.*triceps|triceps|push.?down|rompe.?craneos/.test(n)) return ['triceps'];
   if (/abdominal|crunch|plancha|core/.test(n)) return ['abdomen'];
-  if (/peso muerto/.test(n)) return ['espalda', 'isquios', 'gluteos'];
+  if (/peso muerto/.test(n)) return ['espalda', 'trapecio', 'isquios', 'gluteos'];
   return [];
 }
 

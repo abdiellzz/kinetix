@@ -4,7 +4,7 @@ import { colorPorRecencia, gruposDeEjercicio, rangoMuscular } from './musculos';
 describe('mapa muscular', () => {
   it('clasifica nombres del catálogo y movimientos compuestos', () => {
     expect(gruposDeEjercicio('Press de banca')).toContain('pecho');
-    expect(gruposDeEjercicio('Remo en polea')).toEqual(['espalda', 'brazos']);
+    expect(gruposDeEjercicio('Remo en polea')).toEqual(['espalda', 'biceps']);
     expect(gruposDeEjercicio('Curl femoral')).toEqual(['isquios', 'gluteos']);
   });
   it('convierte series recientes en rangos comprensibles', () => {

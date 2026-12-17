@@ -59,3 +59,20 @@
 .px-nav-btn svg { width:20px; height:20px; }
 @media (min-width:720px) { .px-cuerpos { gap:17px; }.px-cuerpo-fig svg { width:155px; height:270px; } }
 @media (prefers-reduced-motion:reduce) { .px-cuerpo-zona,.px-perfil-barra i { transition:none; } }
+
+/* Lámina anatómica del perfil, adaptada desde la referencia HTML */
+.px-perfil-lamina { gap:9px; padding:13px; }
+.px-perfil-lamina-svg { overflow-x:auto; border:1px solid #e2ded5; border-radius:12px; background:#faf9f5; -webkit-overflow-scrolling:touch; }
+.px-perfil-lamina-svg svg { display:block; width:100%; min-width:340px; height:auto; font-family:var(--titular),Arial,sans-serif!important; }
+.px-perfil-lamina-svg [data-zone][data-heat="sin-datos"] { fill:url(#n0); }
+.px-perfil-lamina-svg [data-zone][data-heat="antiguo"] { fill:url(#n1); }
+.px-perfil-lamina-svg [data-zone][data-heat="activo"] { fill:url(#n2); }
+.px-perfil-lamina-svg [data-zone][data-heat="reciente"] { fill:url(#n3); }
+.px-perfil-lamina-svg [data-zone] { cursor:pointer; }
+.px-perfil-lamina-svg [data-zone]:focus-visible,.px-perfil-lamina-svg [data-zone][data-selected="true"] { stroke:#163344; stroke-width:2.4; }
+.px-z-antiguo { fill:#d38d78; background:#d38d78; }
+.px-z-sin-datos { fill:#bfb1a3; background:#bfb1a3; }
+.px-perfil-lamina .px-perfil-nota { margin:0; }
+@media (min-width:720px) { .px-perfil-lamina-svg svg { min-width:0; } }
+.px-perfil-lamina { padding:0; border:0; overflow:visible; background:transparent; }
+.px-perfil-lamina-svg { overflow:visible; border:0; background:transparent; }
