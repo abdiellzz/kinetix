@@ -9,6 +9,7 @@ export type Post = {
   id: string;
   titulo: string;
   fecha: string;
+  iniciadoAt: string;
   minutos: number | null;
   ejercicios: string[] | null;
   user_id: string;
@@ -19,6 +20,9 @@ export type Post = {
   likes: number;
   liked: boolean;
   comentarios: number;
+  publico: boolean;
+  racha: number;
+  series: { ejercicioId: string; sets: { carga: number | null; reps: number; pr: boolean }[] }[];
 };
 
 const CAMPOS = 'id, titulo, fecha, iniciado_at, terminado_at, user_id, ejercicios, publico';
@@ -32,6 +36,18 @@ async function uid(): Promise<string> {
 // Duración del entreno en minutos (null si todavía no terminó).
 export const duracionMin = (iniciado: string, terminado: string | null): number | null =>
   terminado ? Math.max(1, Math.round((Date.parse(terminado) - Date.parse(iniciado)) / 60000)) : null;
+
+function rachaActual(fechas: string[]): number {
+  const dias = [...new Set(fechas)].sort((a, b) => b.localeCompare(a));
+  if (!dias.length) return 0;
+  let racha = 1;
+  for (let i = 1; i < dias.length; i++) {
+    const anterior = dias[i - 1]; const actual = dias[i];
+    if (!anterior || !actual || Date.parse(`${anterior}T12:00:00Z`) - Date.parse(`${actual}T12:00:00Z`) !== 86_400_000) break;
+    racha++;
+  }
+  return racha;
+}
 
 // El perfil propio se crea en la primera visita al feed (usuario único derivado del correo).
 export function usePerfil() {
@@ -87,18 +103,50 @@ export function useFeed(modo: Modo) {
       if (!base.length) return [];
       const ids = base.map(f => f.id);
       const autores = [...new Set(base.map(f => f.user_id))];
-      const [pf, lk, cm] = await Promise.all([
+      const [pf, lk, cm, sr] = await Promise.all([
         sb.from('perfiles').select('user_id, usuario, nombre').in('user_id', autores),
         sb.from('megusta').select('entreno_id, user_id').in('entreno_id', ids),
         sb.from('comentarios').select('id, entreno_id').in('entreno_id', ids),
+        sb.from('series').select('entreno_id, ejercicio_id, orden, carga, reps').in('entreno_id', ids).order('orden'),
       ]);
       const perfiles = new Map(ok(pf).map(p => [p.user_id, p] as const));
       const likes = ok(lk);
       const coms = ok(cm);
+      const filasSeries = ok(sr);
+      const porEntreno = new Map<string, typeof filasSeries>();
+      for (const serie of filasSeries) {
+        const lista = porEntreno.get(serie.entreno_id);
+        if (lista) lista.push(serie); else porEntreno.set(serie.entreno_id, [serie]);
+      }
+      const rachas = new Map(autores.map(user => [user, rachaActual(base.filter(f => f.user_id === user).map(f => f.fecha))]));
+      const mejores = new Map<string, number>();
+      const seriesEntreno = new Map<string, Post['series']>();
+      // Procesa de antiguo a reciente para resaltar un récord frente a lo anterior del mismo atleta.
+      for (const f of [...base].reverse()) {
+        const agrupadas = new Map<string, typeof filasSeries>();
+        for (const serie of porEntreno.get(f.id) ?? []) {
+          const lista = agrupadas.get(serie.ejercicio_id);
+          if (lista) lista.push(serie); else agrupadas.set(serie.ejercicio_id, [serie]);
+        }
+        const detalle: Post['series'] = [];
+        for (const [ejercicioId, filas] of agrupadas) {
+          const key = `${f.user_id}:${ejercicioId}`;
+          const cargaMax = Math.max(...filas.map(x => x.carga == null ? -Infinity : Number(x.carga)));
+          const anterior = mejores.get(key);
+          const esPR = Number.isFinite(cargaMax) && (anterior == null || cargaMax > anterior);
+          if (Number.isFinite(cargaMax)) mejores.set(key, Math.max(anterior ?? -Infinity, cargaMax));
+          detalle.push({
+            ejercicioId,
+            sets: filas.map((x, i) => ({ carga: x.carga == null ? null : Number(x.carga), reps: x.reps, pr: esPR && Number(x.carga) === cargaMax && i === filas.map(y => Number(y.carga)).lastIndexOf(cargaMax) })),
+          });
+        }
+        seriesEntreno.set(f.id, detalle);
+      }
       return base.map(f => ({
         id: f.id,
         titulo: f.titulo,
         fecha: f.fecha,
+        iniciadoAt: f.iniciado_at,
         minutos: duracionMin(f.iniciado_at, f.terminado_at),
         ejercicios: f.ejercicios,
         user_id: f.user_id,
@@ -109,6 +157,9 @@ export function useFeed(modo: Modo) {
         likes: likes.filter(l => l.entreno_id === f.id).length,
         liked: likes.some(l => l.entreno_id === f.id && l.user_id === yo),
         comentarios: coms.filter(c => c.entreno_id === f.id).length,
+        publico: f.publico,
+        racha: rachas.get(f.user_id) ?? 0,
+        series: seriesEntreno.get(f.id) ?? [],
       }));
     },
   });
@@ -161,5 +212,15 @@ export function useComentar(entrenoId: string) {
       void qc.invalidateQueries({ queryKey: ['comentarios', entrenoId] });
       void qc.invalidateQueries({ queryKey: ['feed'] });
     },
+  });
+}
+
+
+export function usePublicarEntreno() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ entreno, publico }: { entreno: string; publico: boolean }) =>
+      hecho(await sb.from('entrenos').update({ publico }).eq('id', entreno)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }),
   });
 }

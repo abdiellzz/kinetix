@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './prototipo.css';
 import './perfil-prototipo.css';
+import '../social/social.css';
 import LAMINA_MUSCULAR from '../perfil/lamina-muscular.svg?raw';
 
 const ICONO = {
@@ -327,96 +328,58 @@ function Progreso() {
   );
 }
 
-// ─── Pantalla: Feed (social estilo Hevy) ─────────────────────────────────
+// ─── Pantalla: Feed basado en el HTML de referencia ───────────────────────
+const SERIES_MOCK: Record<string, number[]> = {
+  'Prensa 45°': [150, 170, 180, 180], 'Sentadilla búlgara': [35, 40, 40], 'Curl femoral': [60, 70, 70],
+  'Press inclinado': [145, 165, 175, 185], 'Jalón al pecho': [100, 115, 120], 'Remo con barra': [115, 125, 135],
+  'Curl martillo': [20, 25, 25], 'Sentadilla': [115, 135, 145], 'Press militar': [45, 50, 55],
+  'Dominadas': [0, 0, 0], 'Curl predicador': [25, 30, 30], 'Fondos': [0, 0, 0],
+};
+
 function Feed() {
   const [vista, setVista] = useState<'siguiendo' | 'descubrir'>('siguiendo');
   const [invitado, setInvitado] = useState(false);
-  const [estado, setEstado] = useState(() => Object.fromEntries(POSTS.map(p => [p.id, { liked: p.liked, likes: p.likes, seguido: p.seguido }])) as Record<string, { liked: boolean; likes: number; seguido: boolean }>);
+  const [compartir, setCompartir] = useState(false);
   const [abierto, setAbierto] = useState<string | null>(null);
-
+  const [estado, setEstado] = useState(() => Object.fromEntries(POSTS.map(p => [p.id, { liked: p.liked, likes: p.likes, seguido: p.seguido }])) as Record<string, { liked: boolean; likes: number; seguido: boolean }>);
   const posts = POSTS.filter(p => (vista === 'siguiendo' ? estado[p.id]?.seguido : !estado[p.id]?.seguido));
-
-  const like = (id: string) => setEstado(s => {
-    const p = s[id]; if (!p) return s;
-    return { ...s, [id]: { ...p, liked: !p.liked, likes: p.likes + (p.liked ? -1 : 1) } };
-  });
-  const seguir = (id: string) => setEstado(s => {
-    const p = s[id]; if (!p) return s;
-    return { ...s, [id]: { ...p, seguido: !p.seguido } };
-  });
-
+  const like = (id: string) => setEstado(s => { const p=s[id]; return p ? {...s,[id]:{...p,liked:!p.liked,likes:p.likes+(p.liked?-1:1)}} : s; });
+  const seguir = (id: string) => setEstado(s => { const p=s[id]; return p ? {...s,[id]:{...p,seguido:!p.seguido}} : s; });
+  const invitar = async () => {
+    try { await navigator.clipboard.writeText(location.origin); } catch { /* copia no disponible */ }
+    setInvitado(true); window.setTimeout(() => setInvitado(false), 1800);
+  };
   return (
-    <div className="px-pantalla">
-      <header className="px-titulo">
-        <h1>Feed</h1>
-        <button className="px-crono px-link" onClick={() => setInvitado(true)}>
-          {invitado ? 'Enlace copiado ✓' : 'Invitar'}
-        </button>
-      </header>
-
-      <div className="px-chips px-entrada" style={{ '--orden': 0 } as React.CSSProperties}>
-        {(['siguiendo', 'descubrir'] as const).map(v => (
-          <button key={v} className={vista === v ? 'px-chip activa' : 'px-chip'} onClick={() => setVista(v)}>
-            {v === 'siguiendo' ? 'Siguiendo' : 'Descubrir'}
-          </button>
-        ))}
+    <div className="px-pantalla px-feed-mock">
+      <header className="px-titulo"><h1>Feed</h1><button className="feed-invite" onClick={() => void invitar()}>{invitado ? 'Copiado ✓' : 'Invitar'}</button></header>
+      <div className="feed-page">
+        <div className="feed-tabs" role="tablist" aria-label="Entrenos del feed">
+          {(['siguiendo','descubrir'] as const).map(v=><button key={v} role="tab" aria-selected={vista===v} className={vista===v?'activa':''} onClick={()=>setVista(v)}>{v==='siguiendo'?'Siguiendo':'Descubrir'}</button>)}
+          <i className={vista==='siguiendo'?'izquierda':'derecha'}/>
+        </div>
+        <button className="feed-comparte" onClick={()=>setCompartir(true)}><span className="feed-plus">+</span><span><b>Comparte una rutina</b><small>Tu gente la guarda y la usa en su entreno</small></span></button>
+        {posts.length===0&&<p className="feed-vacio">Nadie por aquí todavía. Pasa a Descubrir.</p>}
+        <div className="feed-linea">{posts.map(p=>{
+          const e=estado[p.id]!; const racha=({p1:21,p2:9,p3:14,p4:4} as Record<string,number>)[p.id]??7;
+          return <article className="feed-entry" key={p.id}>
+            <div className="feed-avatar" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><circle className="feed-ring" cx="24" cy="24" r="21" style={{strokeDasharray:`${Math.min(1,racha/30)*132} 132`}}/></svg><b>{p.nombre.slice(0,1)}</b></div>
+            <header className="feed-entry-top"><div className="feed-author"><b>{p.nombre}</b><span>@{p.usuario}</span></div><time>{p.hace}</time>{vista==='descubrir'&&<button className={`feed-follow ${e.seguido?'siguiendo':''}`} onClick={()=>seguir(p.id)}>{e.seguido?'Siguiendo':'Seguir'}</button>}</header>
+            <h2 className="feed-workout">{p.titulo}</h2><div className="feed-meta"><span>{p.min} min</span><span>{p.ejercicios.length} ejercicios</span><span>Racha de {racha} días</span></div>
+            <div className="feed-ejercicios">{p.ejercicios.map((ej,j)=>{const sets=SERIES_MOCK[ej]??[20,25,25];const mx=Math.max(...sets);const mn=Math.min(...sets);return <div className="feed-row" key={ej}><div className="feed-ex-info"><b>{ej}</b><small>{sets.length} series · {mx||'peso corporal'} lb</small>{((p.id==='p2'&&ej==='Press inclinado')||(p.id==='p1'&&j===0))&&<span className="feed-pr">Récord personal</span>}</div><div className="feed-sets" aria-label={`${sets.length} series`}>{sets.map((v,k)=><i key={k} className={((p.id==='p2'&&ej==='Press inclinado'&&k===3)||(p.id==='p1'&&j===0&&k===3))?'pr':''} style={{height:`${mx===mn?18:10+(v-mn)/(mx-mn)*18}px`}}/>)}</div></div>})}</div>
+            <div className="feed-acciones"><button className={`feed-aplauso ${e.liked?'on':''}`} onClick={()=>like(p.id)} aria-pressed={e.liked}><span>👏</span>{e.likes}</button><button className="feed-icon-action" onClick={()=>setAbierto(v=>v===p.id?null:p.id)}><span>💬</span>{COMENTARIOS[p.id]?.length??0}</button><button className="feed-icon-action" onClick={()=>void invitar()}><span>↗</span>Enviar</button></div>
+            {abierto===p.id&&<ComentariosMock id={p.id} titulo={p.titulo}/>}
+          </article>;
+        })}</div>
       </div>
-
-      {posts.length === 0 && <p className="px-vacio">Nadie por aquí todavía. Pasa a Descubrir.</p>}
-
-      {posts.map((p, i) => {
-        const e = estado[p.id]!;
-        return (
-          <section key={p.id} className="px-card px-post px-entrada" style={{ '--orden': i + 1 } as React.CSSProperties}>
-            <div className="px-post-cab">
-              <span className="px-avatar">{p.nombre.slice(0, 1)}</span>
-              <div className="px-post-quien">
-                <b>{p.nombre}</b>
-                <span>@{p.usuario} · {p.hace}</span>
-              </div>
-              {!e.seguido && vista === 'descubrir' && (
-                <button className="px-pill px-pill-azul px-seguir" onClick={() => seguir(p.id)}>Seguir</button>
-              )}
-              {e.seguido && vista === 'descubrir' && (
-                <button className="px-pill px-seguir" onClick={() => seguir(p.id)}>Siguiendo</button>
-              )}
-            </div>
-
-            <div className="px-post-cuerpo">
-              <b>{p.titulo}</b>
-              <span>{p.min} min · {p.ejercicios.length} ejercicios</span>
-              <ul className="px-post-ejs">
-                {p.ejercicios.slice(0, 3).map(ej => <li key={ej}>{ej}</li>)}
-                {p.ejercicios.length > 3 && <li className="px-mas">+{p.ejercicios.length - 3}</li>}
-              </ul>
-            </div>
-
-            <div className="px-post-pie">
-              <button className={`px-accion ${e.liked ? 'liked' : ''}`} onClick={() => like(p.id)} aria-pressed={e.liked}>
-                ♥ {e.likes}
-              </button>
-              <button className="px-accion" onClick={() => setAbierto(abierto === p.id ? null : p.id)} aria-expanded={abierto === p.id}>
-                💬 {COMENTARIOS[p.id]?.length ?? 0}
-              </button>
-            </div>
-
-            {abierto === p.id && (
-              <div className="px-comentarios">
-                {(COMENTARIOS[p.id] ?? []).length === 0 && <p className="px-vacio">Sé el primero en comentar.</p>}
-                {(COMENTARIOS[p.id] ?? []).map((c, ci) => (
-                  <p key={ci}><b>@{c.u}</b> {c.t}</p>
-                ))}
-                <div className="px-com-form">
-                  <input placeholder="Comenta…" aria-label={`Comentar ${p.titulo}`} />
-                  <button className="px-pill px-pill-azul">Enviar</button>
-                </div>
-              </div>
-            )}
-          </section>
-        );
-      })}
+      {compartir&&<div className="feed-scrim" onClick={()=>setCompartir(false)}><section className="feed-sheet" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><i className="feed-grab"/><h2>Comparte una rutina</h2><p>Elige una rutina para compartir con tu gente.</p>{['Torso A','Pierna B','Empuje'].map((r,i)=><div className="feed-propio" key={r}><span><b>{r}</b><small>{[4,3,3][i]} ejercicios · {[55,58,47][i]} min</small></span><button onClick={()=>{setCompartir(false);setInvitado(true);window.setTimeout(()=>setInvitado(false),1600)}}>Compartir</button></div>)}<button className="feed-close" onClick={()=>setCompartir(false)}>Cerrar</button></section></div>}
     </div>
   );
+}
+
+function ComentariosMock({id,titulo}:{id:string;titulo:string}) {
+  const [texto,setTexto]=useState('');
+  const [comentarios,setComentarios]=useState(COMENTARIOS[id]??[]);
+  return <div className="feed-comentarios">{comentarios.map((c,i)=><div className="feed-comment" key={i}><b className="feed-comment-avatar">{c.u.slice(0,1)}</b><span><strong>@{c.u}</strong> {c.t}</span></div>)}<div className="feed-quick">{['¡Qué bestia!','¿Qué peso usas?','Me la guardo'].map(q=><button key={q} onClick={()=>setTexto(q)}>{q}</button>)}</div><form className="feed-compose" onSubmit={e=>{e.preventDefault();if(texto.trim()){setComentarios([...comentarios,{u:'tú',t:texto.trim()}]);setTexto('')}}}><input aria-label={`Comentar ${titulo}`} placeholder="Escribe un comentario" value={texto} onChange={e=>setTexto(e.target.value)}/><button disabled={!texto.trim()}>Enviar</button></form></div>;
 }
 
 // ─── Pantalla: Perfil muscular ───────────────────────────────────────────

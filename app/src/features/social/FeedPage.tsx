@@ -1,92 +1,114 @@
 import { useState } from 'react';
-import { fmtFechaCorta } from '../../shared/lib/formato';
-import { Cargando, Fallo, Pantalla, Tarjeta } from '../../shared/ui/ui';
-import { useComentar, useComentarios, useFeed, useMegusta, usePerfil, useSeguir, type Modo, type Post } from './api';
+import { Cargando, Fallo, Pantalla } from '../../shared/ui/ui';
+import { useComentar, useComentarios, useFeed, useMegusta, usePerfil, usePublicarEntreno, useSeguir, type Modo, type Post } from './api';
 import './social.css';
 
-// Feed social estilo Hevy: lo que entrenó la gente que sigo (Siguiendo)
-// o los entrenos públicos de desconocidos (Descubrir), con like y comentarios.
 export default function FeedPage() {
   const [modo, setModo] = useState<Modo>('siguiendo');
+  const [publicar, setPublicar] = useState(false);
+  const [aviso, setAviso] = useState('');
   const feed = useFeed(modo);
-  usePerfil(); // crea el perfil propio en la primera visita
+  const propios = useFeed('siguiendo');
+  usePerfil();
+
+  async function invitar() {
+    const url = `${location.origin}/feed`;
+    try {
+      if (navigator.share) await navigator.share({ title: 'Kinetix', text: 'Entrena conmigo en Kinetix', url });
+      else { await navigator.clipboard.writeText(url); setAviso('Enlace copiado'); }
+    } catch { setAviso('No se pudo compartir el enlace'); }
+    window.setTimeout(() => setAviso(''), 1800);
+  }
 
   return (
-    <Pantalla titulo="Feed">
-      <nav className="chips" aria-label="Vista del feed">
-        <button className={modo === 'siguiendo' ? 'chip sel' : 'chip'} onClick={() => setModo('siguiendo')}>Siguiendo</button>
-        <button className={modo === 'descubrir' ? 'chip sel' : 'chip'} onClick={() => setModo('descubrir')}>Descubrir</button>
-      </nav>
-      {feed.error && <Fallo error={feed.error} reintentar={() => void feed.refetch()} />}
-      {feed.isPending && <Cargando />}
-      {feed.data && feed.data.length === 0 && (
-        <p className="vacio">
-          {modo === 'siguiendo'
-            ? 'Aún no sigues a nadie. Pasa a Descubrir para encontrar atletas.'
-            : 'No hay entrenos públicos ahora mismo.'}
-        </p>
-      )}
-      {feed.data?.map(p => <TarjetaFeed key={p.id} post={p} />)}
+    <Pantalla titulo="FEED" accion={<button className="feed-invite" onClick={() => void invitar()}>Invitar</button>}>
+      <div className="feed-page">
+        <div className="feed-tabs" role="tablist" aria-label="Entrenos del feed">
+          {(['siguiendo', 'descubrir'] as const).map(v => (
+            <button key={v} role="tab" aria-selected={modo === v} className={modo === v ? 'activa' : ''} onClick={() => setModo(v)}>
+              {v === 'siguiendo' ? 'Siguiendo' : 'Descubrir'}
+            </button>
+          ))}
+          <i className={modo === 'siguiendo' ? 'izquierda' : 'derecha'} />
+        </div>
+
+        <button className="feed-comparte" onClick={() => setPublicar(true)}>
+          <span className="feed-plus">+</span><span><b>Comparte un entreno</b><small>Tu gente lo verá en su feed</small></span>
+        </button>
+
+        {aviso && <p className="feed-toast" role="status">{aviso}</p>}
+        {feed.error && <Fallo error={feed.error} reintentar={() => void feed.refetch()} />}
+        {feed.isPending && <Cargando />}
+        {feed.data?.length === 0 && (
+          <p className="feed-vacio">{modo === 'siguiendo' ? 'Aún no sigues a nadie. Pasa a Descubrir para encontrar atletas.' : 'No hay entrenos públicos ahora mismo.'}</p>
+        )}
+        <div className="feed-linea">
+          {feed.data?.map(post => <Entrada key={post.id} post={post} />)}
+        </div>
+      </div>
+
+      {publicar && <PublicarSheet posts={propios.data?.filter(p => p.esMio) ?? []} cerrar={() => setPublicar(false)} />}
     </Pantalla>
   );
 }
 
-function TarjetaFeed({ post }: { post: Post }) {
+function Entrada({ post }: { post: Post }) {
   const [abierto, setAbierto] = useState(false);
   const megusta = useMegusta();
   const seguir = useSeguir();
-  const fallo = megusta.error ?? seguir.error;
-
+  const ejercicios = post.ejercicios ?? post.series.map(e => e.ejercicioId);
   return (
-    <Tarjeta className="post">
-      <header className="post-cab">
-        <span className="post-avatar" aria-hidden="true">{(post.nombre || post.usuario).slice(0, 1).toUpperCase()}</span>
-        <div className="post-quien">
-          <b>{post.nombre || post.usuario}</b>
-          <span>@{post.usuario} · {fmtFechaCorta(post.fecha)}</span>
-        </div>
-        {!post.esMio && (
-          <button
-            className={`boton post-seguir ${post.seguido ? '' : 'primario'}`}
-            disabled={seguir.isPending}
-            onClick={() => seguir.mutate({ seguido: post.user_id, seguir: !post.seguido })}
-          >
-            {post.seguido ? 'Siguiendo' : 'Seguir'}
-          </button>
-        )}
-      </header>
-
-      <div className="post-cuerpo">
-        <h2>{post.titulo}</h2>
-        <p className="post-meta">
-          {post.minutos != null ? `${post.minutos} min · ` : ''}
-          {post.ejercicios && post.ejercicios.length > 0 ? `${post.ejercicios.length} ejercicios` : 'entreno'}
-        </p>
-        {post.ejercicios && post.ejercicios.length > 0 && (
-          <ul className="post-ejs">
-            {post.ejercicios.slice(0, 4).map(e => <li key={e}>{e.replace(/-/g, ' ')}</li>)}
-            {post.ejercicios.length > 4 && <li className="post-ejs-mas">+{post.ejercicios.length - 4}</li>}
-          </ul>
-        )}
+    <article className="feed-entry">
+      <div className="feed-avatar" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" /><circle className="feed-ring" cx="24" cy="24" r="21" style={{ strokeDasharray: `${Math.min(1, post.racha / 30) * 132} 132` }} /></svg>
+        <b>{(post.nombre || post.usuario).slice(0, 1).toUpperCase()}</b>
       </div>
-
-      <footer className="post-pie">
-        <button
-          className={`post-accion ${post.liked ? 'liked' : ''}`}
-          aria-pressed={post.liked}
-          disabled={megusta.isPending}
-          onClick={() => megusta.mutate({ entreno: post.id, dar: !post.liked })}
-        >
-          ♥ {post.likes}
+      <header className="feed-entry-top">
+        <div className="feed-author"><b>{post.nombre || post.usuario}</b><span>@{post.usuario}</span></div>
+        <time>{hace(post.iniciadoAt)}</time>
+        {!post.esMio && <button className={`feed-follow ${post.seguido ? 'siguiendo' : ''}`} onClick={() => seguir.mutate({ seguido: post.user_id, seguir: !post.seguido })} disabled={seguir.isPending}>{post.seguido ? 'Siguiendo' : 'Seguir'}</button>}
+      </header>
+      <h2 className="feed-workout">{post.titulo}</h2>
+      <div className="feed-meta"><span>{post.minutos ?? '—'} min</span><span>{ejercicios.length} ejercicios</span><span>Racha de {post.racha} días</span></div>
+      <div className="feed-ejercicios">
+        {ejercicios.map((id, i) => {
+          const ejercicio = post.series.find(e => e.ejercicioId === id);
+          return <Ejercicio key={`${id}-${i}`} id={id} series={ejercicio?.sets ?? []} />;
+        })}
+      </div>
+      <div className="feed-acciones">
+        <button className={`feed-aplauso ${post.liked ? 'on' : ''}`} aria-pressed={post.liked} disabled={megusta.isPending} onClick={() => megusta.mutate({ entreno: post.id, dar: !post.liked })}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0 0V4.5a1.5 1.5 0 0 1 3 0V10m0 0V6a1.5 1.5 0 0 1 3 0v7m0-3a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.5-2.7L4 15.5a1.5 1.5 0 0 1 2.3-1.9L7 14.5" /></svg>
+          <span>{post.likes}</span>
         </button>
-        <button className="post-accion" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
-          💬 {post.comentarios}
+        <button className="feed-icon-action" onClick={() => setAbierto(!abierto)} aria-expanded={abierto}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>{post.comentarios}
         </button>
-      </footer>
-      {fallo && <p className="error post-error">{(fallo as Error).message}</p>}
-
+        <button className="feed-icon-action" aria-label="Compartir entreno" onClick={() => void compartir(post)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7zM11 13l5-5" /></svg>Enviar
+        </button>
+      </div>
+      {(megusta.error || seguir.error) && <p className="feed-error">{String(megusta.error ?? seguir.error)}</p>}
       {abierto && <Comentarios entrenoId={post.id} />}
-    </Tarjeta>
+    </article>
+  );
+}
+
+function Ejercicio({ id, series }: { id: string; series: Post['series'][number]['sets'] }) {
+  const cargas = series.map(s => s.carga).filter((v): v is number => v != null);
+  const max = cargas.length ? Math.max(...cargas) : 0;
+  const min = cargas.length ? Math.min(...cargas) : 0;
+  const descripcion = series.length ? `${series.length} series · ${max || 'peso corporal'} lb` : 'Sin series registradas';
+  return (
+    <div className="feed-row">
+      <div className="feed-ex-info"><b>{id.replace(/-/g, ' ')}</b><small>{descripcion}</small>{series.some(s => s.pr) && <span className="feed-pr">Récord personal</span>}</div>
+      <div className="feed-sets" aria-label={`${series.length} series`}>
+        {series.map((s, i) => {
+          const altura = s.carga == null || max === min ? 18 : 10 + ((s.carga - min) / (max - min)) * 18;
+          return <i key={i} className={s.pr ? 'pr' : ''} style={{ height: `${altura}px` }} title={`${s.carga ?? 'Peso corporal'} lb × ${s.reps}`} />;
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -94,34 +116,52 @@ function Comentarios({ entrenoId }: { entrenoId: string }) {
   const [texto, setTexto] = useState('');
   const lista = useComentarios(entrenoId);
   const comentar = useComentar(entrenoId);
-
   async function enviar(e: React.FormEvent) {
-    e.preventDefault();
-    if (!texto.trim()) return;
-    await comentar.mutateAsync(texto.trim());
-    setTexto('');
+    e.preventDefault(); if (!texto.trim()) return;
+    await comentar.mutateAsync(texto.trim()); setTexto('');
   }
-
   return (
-    <div className="post-comentarios">
+    <div className="feed-comentarios">
       {lista.error && <Fallo error={lista.error} />}
-      {lista.data?.length === 0 && <p className="post-com-vacio">Sé el primero en comentar.</p>}
-      <ul className="post-com-lista">
-        {lista.data?.map(c => (
-          <li key={c.id}><b>@{c.usuario}</b> {c.texto}</li>
-        ))}
-      </ul>
-      <form className="post-com-form" onSubmit={e => void enviar(e)}>
-        <input
-          value={texto}
-          onChange={e => setTexto(e.target.value)}
-          placeholder="Comenta…"
-          maxLength={500}
-          aria-label="Nuevo comentario"
-        />
-        <button className="boton primario" disabled={comentar.isPending || !texto.trim()}>Enviar</button>
-      </form>
-      {comentar.error && <p className="error">{(comentar.error as Error).message}</p>}
+      {lista.data?.length === 0 && <p>Sé el primero en comentar.</p>}
+      {lista.data?.map(c => <div className="feed-comment" key={c.id}><b className="feed-comment-avatar">{c.usuario.slice(0, 1).toUpperCase()}</b><span><strong>{c.usuario}</strong> {c.texto}</span></div>)}
+      <div className="feed-quick">{['¡Qué bestia!', '¿Qué peso usas?', 'Me la guardo'].map(q => <button key={q} onClick={() => setTexto(q)}>{q}</button>)}</div>
+      <form onSubmit={e => void enviar(e)} className="feed-compose"><input value={texto} onChange={e => setTexto(e.target.value)} placeholder="Escribe un comentario" maxLength={500} /><button disabled={!texto.trim() || comentar.isPending}>Enviar</button></form>
+      {comentar.error && <p className="feed-error">{String(comentar.error)}</p>}
     </div>
   );
+}
+
+function PublicarSheet({ posts, cerrar }: { posts: Post[]; cerrar: () => void }) {
+  const publicar = usePublicarEntreno();
+  return (
+    <div className="feed-scrim" onClick={cerrar}>
+      <section className="feed-sheet" role="dialog" aria-modal="true" aria-labelledby="publicar-titulo" onClick={e => e.stopPropagation()}>
+        <i className="feed-grab" />
+        <h2 id="publicar-titulo">Comparte un entreno</h2><p>Hazlo público para que otros puedan verlo en Descubrir.</p>
+        {posts.length === 0 ? <p className="feed-no-mios">Aún no tienes entrenos terminados para compartir.</p> : <div className="feed-propios">
+          {posts.map(p => <div className="feed-propio" key={p.id}><span><b>{p.titulo}</b><small>{p.minutos ?? '—'} min · {p.ejercicios?.length ?? 0} ejercicios</small></span><button className={p.publico ? 'publicado' : ''} disabled={publicar.isPending} onClick={() => publicar.mutate({ entreno: p.id, publico: !p.publico })}>{p.publico ? 'Publicado ✓' : 'Publicar'}</button></div>)}
+        </div>}
+        {publicar.error && <p className="feed-error">{String(publicar.error)}</p>}
+        <button className="feed-close" onClick={cerrar}>Listo</button>
+      </section>
+    </div>
+  );
+}
+
+function hace(fecha: string) {
+  const horas = Math.max(0, Math.floor((Date.now() - Date.parse(fecha)) / 3_600_000));
+  if (horas < 1) return 'ahora';
+  if (horas < 24) return `hace ${horas} h`;
+  const dias = Math.floor(horas / 24);
+  return dias === 1 ? 'ayer' : `hace ${dias} días`;
+}
+
+async function compartir(post: Post) {
+  const url = `${location.origin}/feed`;
+  const data = { title: `Entreno: ${post.titulo}`, text: `${post.nombre || post.usuario} completó ${post.titulo} en Kinetix`, url };
+  try {
+    if (navigator.share) await navigator.share(data);
+    else await navigator.clipboard.writeText(url);
+  } catch { /* el usuario puede cancelar el diálogo del sistema */ }
 }
