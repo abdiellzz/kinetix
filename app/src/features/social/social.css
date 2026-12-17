@@ -1,0 +1,45 @@
+/* Feed social: tarjetas de entreno de la gente que sigues. */
+
+.post { padding: 14px; }
+.post-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.post-avatar {
+  width: 40px; height: 40px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--azul-l); color: var(--azul);
+  font-weight: 700; font-size: 16px;
+}
+.post-quien { min-width: 0; flex: 1; }
+.post-quien b { display: block; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.post-quien span { font-size: 12.5px; color: var(--tenue); }
+.post-seguir { padding: 8px 14px; min-height: 40px; font-size: 14px; white-space: nowrap; }
+
+.post-cuerpo h2 { margin: 0 0 2px; font-size: 17px; }
+.post-meta { margin: 0; color: var(--tenue); font-size: 13px; }
+.post-ejs { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; }
+.post-ejs li {
+  font-size: 12.5px; color: var(--tenue);
+  background: var(--fondo); border: 1px solid var(--linea);
+  border-radius: 999px; padding: 3px 10px; text-transform: capitalize;
+}
+.post-ejs-mas { color: var(--azul); font-weight: 600; }
+
+.post-pie { display: flex; gap: 8px; margin-top: 12px; border-top: 1px solid var(--linea); padding-top: 10px; }
+.post-accion {
+  padding: 8px 14px; min-height: 40px;
+  border-radius: 999px; border: 1px solid var(--linea);
+  background: var(--sup); color: var(--tenue);
+  font-weight: 600; font-size: 14px;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.post-accion.liked { color: var(--rojo); border-color: var(--rojo); background: var(--rojo-l); }
+.post-error { margin: 8px 0 0; font-size: 13px; }
+
+.post-comentarios { border-top: 1px solid var(--linea); margin-top: 10px; padding-top: 10px; display: grid; gap: 8px; }
+.post-com-vacio { margin: 0; color: var(--tenue); font-size: 13.5px; }
+.post-com-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.post-com-lista li { font-size: 14px; }
+.post-com-lista b { color: var(--azul); font-weight: 600; }
+.post-com-form { display: flex; gap: 8px; }
+.post-com-form input { flex: 1; min-width: 0; }
+.post-com-form .boton { flex: none; }

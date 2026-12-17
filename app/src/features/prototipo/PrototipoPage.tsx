@@ -8,11 +8,12 @@ import './prototipo.css';
 
 const ICONO = {
   hoy: <path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" />,
+  feed: <path d="M12 20.5S4.5 16 4.5 10.6A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7.5 2.6C19.5 16 12 20.5 12 20.5Z" fill="none" strokeWidth="2" strokeLinejoin="round" />,
   entrenar: <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" fill="none" strokeWidth="2" strokeLinecap="round" />,
   progreso: <path d="M4 18 9 12l4 3 7-8M15 7h5v5" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />,
 };
 
-type Pestaña = 'hoy' | 'entrenar' | 'progreso';
+type Pestaña = 'hoy' | 'feed' | 'entrenar' | 'progreso';
 
 const MACROS = { kcal: 1680, kcalMeta: 2400, proteina: 128, proteinaMeta: 165, carbos: 185, carbosMeta: 270, grasas: 48, grasasMeta: 75 };
 
@@ -36,6 +37,20 @@ const COMIDAS = [
 ];
 
 const VOL_SEMANAS = [8200, 9600, 9100, 10400, 11200, 10800, 12300];
+
+// Feed simulado (estilo Hevy): entrenos de gente que sigues + descubrimiento.
+const POSTS = [
+  { id: 'p1', usuario: 'karla_g', nombre: 'Karla Gómez', titulo: 'Pierna B', hace: 'hace 2 h', min: 58, ejercicios: ['Prensa 45°', 'Sentadilla búlgara', 'Curl femoral'], likes: 12, liked: false, coms: 3, seguido: true },
+  { id: 'p2', usuario: 'diego.lift', nombre: 'Diego Ruiz', titulo: 'Torso A', hace: 'hace 5 h', min: 64, ejercicios: ['Press inclinado', 'Jalón al pecho', 'Remo con barra', 'Curl martillo'], likes: 8, liked: true, coms: 1, seguido: true },
+  { id: 'p3', usuario: 'lau_fit', nombre: 'Laura Fernández', titulo: 'Full body', hace: 'ayer', min: 45, ejercicios: ['Sentadilla', 'Press militar'], likes: 21, liked: false, coms: 6, seguido: false },
+  { id: 'p4', usuario: 'mario.rk', nombre: 'Mario Ríos', titulo: 'Espalda y bíceps', hace: 'hace 2 días', min: 52, ejercicios: ['Dominadas', 'Remo con barra', 'Curl predicador'], likes: 5, liked: false, coms: 0, seguido: false },
+];
+const COMENTARIOS: Record<string, { u: string; t: string }[]> = {
+  p1: [{ u: 'diego.lift', t: '¡Qué buena progresión en la prensa!' }, { u: 'lau_fit', t: 'Se ve sólido 💪' }],
+  p2: [{ u: 'karla_g', t: 'Ese volumen está durísimo' }],
+  p3: [{ u: 'mario.rk', t: 'Mañana voy por el mismo rutina' }, { u: 'karla_g', t: 'Buen trabajo' }],
+  p4: [],
+};
 
 function anillo(pct: number, className: string) {
   const r = 44, c = 2 * Math.PI * r;
@@ -309,22 +324,115 @@ function Progreso() {
   );
 }
 
+// ─── Pantalla: Feed (social estilo Hevy) ─────────────────────────────────
+function Feed() {
+  const [vista, setVista] = useState<'siguiendo' | 'descubrir'>('siguiendo');
+  const [invitado, setInvitado] = useState(false);
+  const [estado, setEstado] = useState(() => Object.fromEntries(POSTS.map(p => [p.id, { liked: p.liked, likes: p.likes, seguido: p.seguido }])) as Record<string, { liked: boolean; likes: number; seguido: boolean }>);
+  const [abierto, setAbierto] = useState<string | null>(null);
+
+  const posts = POSTS.filter(p => (vista === 'siguiendo' ? estado[p.id]?.seguido : !estado[p.id]?.seguido));
+
+  const like = (id: string) => setEstado(s => {
+    const p = s[id]; if (!p) return s;
+    return { ...s, [id]: { ...p, liked: !p.liked, likes: p.likes + (p.liked ? -1 : 1) } };
+  });
+  const seguir = (id: string) => setEstado(s => {
+    const p = s[id]; if (!p) return s;
+    return { ...s, [id]: { ...p, seguido: !p.seguido } };
+  });
+
+  return (
+    <div className="px-pantalla">
+      <header className="px-titulo">
+        <h1>Feed</h1>
+        <button className="px-crono px-link" onClick={() => setInvitado(true)}>
+          {invitado ? 'Enlace copiado ✓' : 'Invitar'}
+        </button>
+      </header>
+
+      <div className="px-chips px-entrada" style={{ '--orden': 0 } as React.CSSProperties}>
+        {(['siguiendo', 'descubrir'] as const).map(v => (
+          <button key={v} className={vista === v ? 'px-chip activa' : 'px-chip'} onClick={() => setVista(v)}>
+            {v === 'siguiendo' ? 'Siguiendo' : 'Descubrir'}
+          </button>
+        ))}
+      </div>
+
+      {posts.length === 0 && <p className="px-vacio">Nadie por aquí todavía. Pasa a Descubrir.</p>}
+
+      {posts.map((p, i) => {
+        const e = estado[p.id]!;
+        return (
+          <section key={p.id} className="px-card px-post px-entrada" style={{ '--orden': i + 1 } as React.CSSProperties}>
+            <div className="px-post-cab">
+              <span className="px-avatar">{p.nombre.slice(0, 1)}</span>
+              <div className="px-post-quien">
+                <b>{p.nombre}</b>
+                <span>@{p.usuario} · {p.hace}</span>
+              </div>
+              {!e.seguido && vista === 'descubrir' && (
+                <button className="px-pill px-pill-azul px-seguir" onClick={() => seguir(p.id)}>Seguir</button>
+              )}
+              {e.seguido && vista === 'descubrir' && (
+                <button className="px-pill px-seguir" onClick={() => seguir(p.id)}>Siguiendo</button>
+              )}
+            </div>
+
+            <div className="px-post-cuerpo">
+              <b>{p.titulo}</b>
+              <span>{p.min} min · {p.ejercicios.length} ejercicios</span>
+              <ul className="px-post-ejs">
+                {p.ejercicios.slice(0, 3).map(ej => <li key={ej}>{ej}</li>)}
+                {p.ejercicios.length > 3 && <li className="px-mas">+{p.ejercicios.length - 3}</li>}
+              </ul>
+            </div>
+
+            <div className="px-post-pie">
+              <button className={`px-accion ${e.liked ? 'liked' : ''}`} onClick={() => like(p.id)} aria-pressed={e.liked}>
+                ♥ {e.likes}
+              </button>
+              <button className="px-accion" onClick={() => setAbierto(abierto === p.id ? null : p.id)} aria-expanded={abierto === p.id}>
+                💬 {COMENTARIOS[p.id]?.length ?? 0}
+              </button>
+            </div>
+
+            {abierto === p.id && (
+              <div className="px-comentarios">
+                {(COMENTARIOS[p.id] ?? []).length === 0 && <p className="px-vacio">Sé el primero en comentar.</p>}
+                {(COMENTARIOS[p.id] ?? []).map((c, ci) => (
+                  <p key={ci}><b>@{c.u}</b> {c.t}</p>
+                ))}
+                <div className="px-com-form">
+                  <input placeholder="Comenta…" aria-label={`Comentar ${p.titulo}`} />
+                  <button className="px-pill px-pill-azul">Enviar</button>
+                </div>
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 // ─── Page + nav ──────────────────────────────────────────────────────────
 export default function PrototipoPage() {
   const [pestaña, setPestaña] = useState<Pestaña>('hoy');
-  const idx = ({ hoy: 0, entrenar: 1, progreso: 2 })[pestaña];
+  const idx = ({ hoy: 0, feed: 1, entrenar: 2, progreso: 3 })[pestaña];
 
   return (
     <div className="px-app">
       <div className="px-scroll" key={pestaña}>
         {pestaña === 'hoy' && <Hoy empezar={() => setPestaña('entrenar')} />}
+        {pestaña === 'feed' && <Feed />}
         {pestaña === 'entrenar' && <Entrenar salir={() => setPestaña('hoy')} />}
         {pestaña === 'progreso' && <Progreso />}
       </div>
 
       <nav className="px-nav" aria-label="Secciones del prototipo">
         <div className="px-nav-indicador" style={{ transform: `translateX(${idx * 100}%)` }} />
-        {([['hoy', 'Hoy'], ['entrenar', 'Entrenar'], ['progreso', 'Progreso']] as const).map(([id, txt]) => (
+        {([['hoy', 'Hoy'], ['feed', 'Feed'], ['entrenar', 'Entrenar'], ['progreso', 'Progreso']] as const).map(([id, txt]) => (
           <button
             key={id}
             className={pestaña === id ? 'px-nav-btn activa' : 'px-nav-btn'}

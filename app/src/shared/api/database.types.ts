@@ -33,6 +33,39 @@ export type Database = {
         }
         Relationships: []
       }
+      comentarios: {
+        Row: {
+          creado_at: string
+          entreno_id: string
+          id: string
+          texto: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          creado_at?: string
+          entreno_id: string
+          id?: string
+          texto: string
+          user_id?: string
+        }
+        Update: {
+          creado_at?: string
+          entreno_id?: string
+          id?: string
+          texto?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comentarios_entreno_id_fkey"
+            columns: ["entreno_id"]
+            isOneToOne: false
+            referencedRelation: "entrenos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conversaciones: {
         Row: {
           actualizada_at: string
@@ -129,6 +162,7 @@ export type Database = {
           nota: string | null
           notas: NonNullable<Json>
           origen: string
+          publico: boolean
           sesion_id: string | null
           terminado_at: string | null
           titulo: string
@@ -143,6 +177,7 @@ export type Database = {
           nota?: string | null
           notas?: NonNullable<Json>
           origen?: string
+          publico?: boolean
           sesion_id?: string | null
           terminado_at?: string | null
           titulo: string
@@ -156,6 +191,7 @@ export type Database = {
           nota?: string | null
           notas?: NonNullable<Json>
           origen?: string
+          publico?: boolean
           sesion_id?: string | null
           terminado_at?: string | null
           titulo?: string
@@ -216,6 +252,33 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      megusta: {
+        Row: {
+          creado_at: string
+          entreno_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          creado_at?: string
+          entreno_id: string
+          user_id?: string
+        }
+        Update: {
+          creado_at?: string
+          entreno_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "megusta_entreno_id_fkey"
+            columns: ["entreno_id"]
+            isOneToOne: false
+            referencedRelation: "entrenos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       memoria: {
         Row: {
@@ -284,6 +347,31 @@ export type Database = {
           },
         ]
       }
+      perfiles: {
+        Row: {
+          bio: string | null
+          nombre: string
+          publico: boolean
+          usuario: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string | null
+          nombre?: string
+          publico?: boolean
+          usuario: string
+          user_id?: string
+        }
+        Update: {
+          bio?: string | null
+          nombre?: string
+          publico?: boolean
+          usuario?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       peso: {
         Row: {
           created_at: string
@@ -309,6 +397,25 @@ export type Database = {
           lb?: number
           nota?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      seguidores: {
+        Row: {
+          creado_at: string
+          seguido: string
+          seguidor: string
+        }
+        ComputedFields: never
+        Insert: {
+          creado_at?: string
+          seguido: string
+          seguidor?: string
+        }
+        Update: {
+          creado_at?: string
+          seguido?: string
+          seguidor?: string
         }
         Relationships: []
       }
