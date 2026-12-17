@@ -1,0 +1,5 @@
+.login { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.login form { display: grid; gap: 14px; width: min(340px, 100%); }
+.marca { font: 700 48px/1 var(--titular); letter-spacing: -.5px; margin: 0 0 16px; }
+.marca span { color: var(--azul); margin-left: 4px; }
+.login .boton { min-height: 52px; }
