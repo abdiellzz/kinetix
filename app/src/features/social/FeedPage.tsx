@@ -4,7 +4,7 @@ import { useComentar, useComentarios, useFeed, useMegusta, usePerfil, usePublica
 import './social.css';
 
 export default function FeedPage() {
-  const [modo, setModo] = useState<Modo>('siguiendo');
+  const [modo, setModo] = useState<Modo>('descubrir');
   const [publicar, setPublicar] = useState(false);
   const [aviso, setAviso] = useState('');
   const [hiloInicial, setHiloInicial] = useState(() => new URLSearchParams(location.search).get('entreno'));
@@ -30,12 +30,12 @@ export default function FeedPage() {
     <Pantalla titulo="FEED" accion={<button className="feed-invite" onClick={() => void invitar()}>Invitar</button>}>
       <div className="feed-page">
         <div className="feed-tabs" role="tablist" aria-label="Entrenos del feed">
-          {(['siguiendo', 'descubrir'] as const).map(v => (
+          {(['descubrir', 'siguiendo'] as const).map(v => (
             <button key={v} role="tab" aria-selected={modoVisible === v} className={modoVisible === v ? 'activa' : ''} onClick={() => { setModo(v); setHiloInicial(null); history.replaceState(null, '', '/feed'); }}>
               {v === 'siguiendo' ? 'Siguiendo' : 'Descubrir'}
             </button>
           ))}
-          <i className={modoVisible === 'siguiendo' ? 'izquierda' : 'derecha'} />
+          <i className={modoVisible === 'descubrir' ? 'izquierda' : 'derecha'} />
         </div>
 
         <button className="feed-comparte" onClick={() => setPublicar(true)}>
