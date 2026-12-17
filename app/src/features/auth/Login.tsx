@@ -12,9 +12,14 @@ export default function Login() {
     e.preventDefault();
     setEnviando(true);
     setError('');
-    const { error } = await sb.auth.signInWithPassword({ email: correo, password: clave });
-    if (error) setError(error.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos.' : error.message);
-    setEnviando(false);
+    try {
+      const { error } = await sb.auth.signInWithPassword({ email: correo, password: clave });
+      if (error) setError(error.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos.' : error.message);
+    } catch {
+      setError('No se pudo conectar con Supabase. Revisa la URL del proyecto y que el servicio esté disponible.');
+    } finally {
+      setEnviando(false);
+    }
   }
 
   return (
