@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { cargaDeHoy, cargaDeTrabajo, ejercicioEn, evaluar, objetivo, type Plan, type Registro } from '../../dominio/progresion';
 import { fmtCarga, fmtSets } from '../../shared/lib/formato';
 import { Pastilla, Paso } from '../../shared/ui/ui';
+import { visualEjercicio } from './catalogoVisual';
 import type { SerieGuardada } from './api';
 
 export type Menu = { subir?: () => void; bajar?: () => void; reemplazar?: () => void; quitar?: () => void };
@@ -50,6 +51,7 @@ export default function Ejercicio(p: Props) {
   const guardarNota = () => { setEditandoNota(false); if (borrador.trim() !== p.nota) p.anotar(borrador); };
   const accion = (f?: () => void) => () => { setOpciones(false); f?.(); };
   const paso = ej.paso ?? 5;
+  const visual = visualEjercicio(p.id);
 
   async function confirmar() {
     setGuardando(true);
@@ -66,7 +68,8 @@ export default function Ejercicio(p: Props) {
   return (
     <section className={`ejercicio ${completo ? 'completo' : ''} ${p.abierto ? 'abierto' : ''}`}>
       <div className="ejercicio-fila">
-        <button className="ejercicio-cab" onClick={p.alternar} aria-expanded={p.abierto}>
+        <button className={`ejercicio-cab ${visual ? 'con-miniatura' : ''}`} onClick={p.alternar} aria-expanded={p.abierto}>
+          {visual && <img className="ejercicio-miniatura" src={visual.src} alt="" aria-hidden="true" />}
           <span className="nombre">{p.nombre}</span>
           <span className="carga">{fmtCarga(meta)}</span>
           <span className="sub">
@@ -76,6 +79,7 @@ export default function Ejercicio(p: Props) {
         </button>
         <button className="ejercicio-mas" onClick={() => setOpciones(!opciones)} aria-expanded={opciones} aria-label={`Opciones de ${p.nombre}`}>⋯</button>
       </div>
+      {p.abierto && visual && <figure className="ejercicio-demo"><img src={visual.src} alt={visual.alt} /><figcaption>{visual.grupo} · “{visual.titulo}” de {visual.autor} (<a href={visual.fuente} target="_blank" rel="noreferrer">fuente</a>) · <a href={visual.licenciaUrl} target="_blank" rel="noreferrer">{visual.licencia}</a></figcaption></figure>}
       {opciones && (
         <div className="ejercicio-menu">
           <button onClick={accion(p.menu.subir)} disabled={!p.menu.subir}>↑ Subir</button>

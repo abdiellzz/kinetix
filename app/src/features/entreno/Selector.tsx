@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Catalogo } from '../../datos/plan';
 import { sinAcentos } from '../../shared/lib/formato';
 import type { Plan } from '../../dominio/progresion';
+import { visualEjercicio } from './catalogoVisual';
 
 type Props = {
   titulo: string; plan: Plan; catalogo: Catalogo; excluir: string[];
@@ -53,17 +54,19 @@ export default function Selector({ titulo, plan, catalogo, excluir, elegir, crea
         </header>
         <input type="search" placeholder="Buscar ejercicio" value={q} onChange={e => setQ(e.target.value)} aria-label="Buscar ejercicio" />
         <ul className="lista hoja-lista">
-          {opciones.map(([id, c]) => (
-            <li key={id}>
-              <button className="fila" onClick={() => elegir(id)}>
+          {opciones.map(([id, c]) => {
+            const visual = visualEjercicio(id);
+            return <li key={id}>
+              <button className="fila selector-ejercicio" onClick={() => elegir(id)}>
+                {visual ? <img className="selector-ejercicio-imagen" src={visual.src} alt="" loading="lazy" /> : <span className="selector-ejercicio-sin-imagen" aria-hidden="true">↗</span>}
                 <div>
                   <b>{c.nombre}</b>
-                  <span className="sub">{enRutinas[id]?.join(' · ') ?? 'Fuera de las rutinas'}{plan.ejercicios[id]?.carga == null ? ' · corporal' : ''}</span>
+                  <span className="sub">{enRutinas[id]?.join(' · ') ?? 'Fuera de las rutinas'}{plan.ejercicios[id]?.carga == null ? ' · corporal' : ''}{visual && ` · ${visual.grupo}`}</span>
                 </div>
                 <span className="mas-ico" aria-hidden>+</span>
               </button>
-            </li>
-          ))}
+            </li>;
+          })}
           {!opciones.length && <li className="vacio">Nada con «{q}».</li>}
         </ul>
         {t && !exacto && (
