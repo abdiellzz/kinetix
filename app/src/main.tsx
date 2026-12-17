@@ -23,5 +23,15 @@ if (faltan.length) {
 
 // instalable como app: el service worker solo en producción (en dev estorba con la recarga en caliente)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
+  window.addEventListener('load', () => {
+    let recargando = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (recargando) return;
+      recargando = true;
+      location.reload();
+    });
+    void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+      .then(registro => registro.update())
+      .catch(error => console.warn('No se pudo actualizar la app offline:', error));
+  });
 }
