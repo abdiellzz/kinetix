@@ -469,7 +469,7 @@ function Perfil() {
         <div className="px-perfil-stats"><span><b>24</b><small>entrenos</small></span><span><b>9</b><small>zonas activas</small></span><span><b>112</b><small>series · mes</small></span></div>
       </section>
       <section className="px-card px-perfil-lamina px-entrada" style={{ '--orden': 1 } as React.CSSProperties}>
-        <div className="px-perfil-cab"><div><span className="px-perfil-overline">LÁMINA PERSONAL</span><h2 className="px-seccion">Tu mapa muscular</h2></div><span className="px-perfil-live">● ACTUALIZADO</span></div>
+        <div className="px-perfil-cab"><div><h2 className="px-seccion">Tu mapa muscular</h2></div><span className="px-perfil-live">● ACTUALIZADO</span></div>
         <div className="px-perfil-lamina-svg" dangerouslySetInnerHTML={{ __html: lamina }} onClick={e => elegirZona(e.target)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { elegirZona(e.target); e.preventDefault(); } }} />
       </section>
       <section className="px-card px-rango-card px-entrada" style={{ '--orden': 2 } as React.CSSProperties}>
