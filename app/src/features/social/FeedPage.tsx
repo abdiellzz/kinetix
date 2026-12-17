@@ -22,7 +22,9 @@ export default function FeedPage() {
     try {
       if (navigator.share) await navigator.share({ title: 'Kinetix', text: 'Entrena conmigo en Kinetix', url });
       else { await navigator.clipboard.writeText(url); setAviso('Enlace copiado'); }
-    } catch { setAviso('No se pudo compartir el enlace'); }
+    } catch (error) {
+      if (!(error instanceof Error && error.name === 'AbortError')) setAviso('No se pudo compartir el enlace');
+    }
     window.setTimeout(() => setAviso(''), 1800);
   }
 
@@ -53,7 +55,11 @@ export default function FeedPage() {
         </div>
       </div>
 
-      {publicar && <PublicarSheet posts={propios.data?.filter(p => p.esMio) ?? []} cerrar={() => setPublicar(false)} />}
+      {publicar && <PublicarSheet posts={propios.data?.filter(p => p.esMio) ?? []} error={propios.error} cerrar={() => setPublicar(false)} alCambiar={esPublico => {
+        setModo('siguiendo'); setHiloInicial(null); history.replaceState(null, '', '/feed');
+        setAviso(esPublico ? 'Entreno publicado en tu Feed.' : 'Entreno retirado de Descubrir.');
+        window.setTimeout(() => setAviso(''), 2200);
+      }} />}
     </Pantalla>
   );
 }
@@ -128,7 +134,7 @@ function Comentarios({ entrenoId }: { entrenoId: string }) {
   const comentar = useComentar(entrenoId);
   async function enviar(e: React.FormEvent) {
     e.preventDefault(); if (!texto.trim()) return;
-    await comentar.mutateAsync(texto.trim()); setTexto('');
+    try { await comentar.mutateAsync(texto.trim()); setTexto(''); } catch { /* el error de mutación se muestra abajo */ }
   }
   return (
     <div className="feed-comentarios">
@@ -142,7 +148,7 @@ function Comentarios({ entrenoId }: { entrenoId: string }) {
   );
 }
 
-function PublicarSheet({ posts, cerrar }: { posts: Post[]; cerrar: () => void }) {
+function PublicarSheet({ posts, error, cerrar, alCambiar }: { posts: Post[]; error: unknown; cerrar: () => void; alCambiar: (publico: boolean) => void }) {
   const publicar = usePublicarEntreno();
   const [comentario, setComentario] = useState('');
   return (
@@ -151,8 +157,9 @@ function PublicarSheet({ posts, cerrar }: { posts: Post[]; cerrar: () => void })
         <i className="feed-grab" />
         <h2 id="publicar-titulo">Comparte un entreno</h2><p>Hazlo público para que otros puedan verlo en Descubrir.</p>
         <textarea className="feed-share-note" value={comentario} onChange={e => setComentario(e.target.value)} maxLength={280} placeholder="Agrega un comentario para tu gente (opcional)" aria-label="Comentario al compartir" />
-        {posts.length === 0 ? <p className="feed-no-mios">Aún no tienes entrenos terminados para compartir.</p> : <div className="feed-propios">
-          {posts.map(p => <div className="feed-propio" key={p.id}><span><b>{p.titulo}</b><small>{p.minutos ?? '—'} min · {p.ejercicios?.length ?? 0} ejercicios</small></span><button className={p.publico ? 'publicado' : ''} disabled={publicar.isPending} onClick={() => publicar.mutate({ entreno: p.id, publico: !p.publico, nota: comentario.trim() || p.nota })}>{p.publico ? 'Publicado ✓' : 'Publicar'}</button></div>)}
+        {error != null && <Fallo error={error} />}
+        {posts.length === 0 && error == null ? <p className="feed-no-mios">Aún no tienes entrenos terminados para compartir. Completa uno y vuelve aquí.</p> : <div className="feed-propios">
+          {posts.map(p => <div className="feed-propio" key={p.id}><span><b>{p.titulo}</b><small>{p.minutos ?? '—'} min · {p.ejercicios?.length ?? 0} ejercicios</small></span><button className={p.publico ? 'publicado' : ''} disabled={publicar.isPending} onClick={() => publicar.mutate({ entreno: p.id, publico: !p.publico, nota: comentario.trim() || p.nota }, { onSuccess: () => { cerrar(); alCambiar(!p.publico); } })}>{p.publico ? 'Retirar' : 'Publicar'}</button></div>)}
         </div>}
         {publicar.error && <p className="feed-error">{String(publicar.error)}</p>}
         <button className="feed-close" onClick={cerrar}>Listo</button>
