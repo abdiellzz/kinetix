@@ -1,8 +1,6 @@
-// Prototipo UX — datos 100% simulados, sin backend.
-// Mezcla los tres pedidos del chat: navegación tipo Hevy (logger con PREVIOUS,
-// check por serie, rest timer), ecosistema Fitia+Hevy (entreno y nutrición en el
-// mismo dashboard) y sistema de animaciones (solo transform/opacity, con
-// prefers-reduced-motion para gama baja).
+// Prototipo UX para dashboard, entrenamiento, progreso y perfil.
+// El Feed reutiliza la integración real de Supabase para compartir entrenos,
+// seguir atletas, reaccionar y conversar; las demás pantallas siguen siendo demo.
 import { useEffect, useRef, useState } from 'react';
 import './prototipo.css';
 import './perfil-prototipo.css';
