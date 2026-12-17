@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './prototipo.css';
 import './perfil-prototipo.css';
-import '../social/social.css';
+import FeedPage from '../social/FeedPage';
 import LAMINA_MUSCULAR from '../perfil/lamina-muscular.svg?raw';
 
 const ICONO = {
@@ -41,20 +41,6 @@ const COMIDAS = [
 ];
 
 const VOL_SEMANAS = [8200, 9600, 9100, 10400, 11200, 10800, 12300];
-
-// Feed simulado (estilo Hevy): entrenos de gente que sigues + descubrimiento.
-const POSTS = [
-  { id: 'p1', usuario: 'karla_g', nombre: 'Karla Gómez', titulo: 'Pierna B', hace: 'hace 2 h', min: 58, ejercicios: ['Prensa 45°', 'Sentadilla búlgara', 'Curl femoral'], likes: 12, liked: false, coms: 3, seguido: true },
-  { id: 'p2', usuario: 'diego.lift', nombre: 'Diego Ruiz', titulo: 'Torso A', hace: 'hace 5 h', min: 64, ejercicios: ['Press inclinado', 'Jalón al pecho', 'Remo con barra', 'Curl martillo'], likes: 8, liked: true, coms: 1, seguido: true },
-  { id: 'p3', usuario: 'lau_fit', nombre: 'Laura Fernández', titulo: 'Full body', hace: 'ayer', min: 45, ejercicios: ['Sentadilla', 'Press militar'], likes: 21, liked: false, coms: 6, seguido: false },
-  { id: 'p4', usuario: 'mario.rk', nombre: 'Mario Ríos', titulo: 'Espalda y bíceps', hace: 'hace 2 días', min: 52, ejercicios: ['Dominadas', 'Remo con barra', 'Curl predicador'], likes: 5, liked: false, coms: 0, seguido: false },
-];
-const COMENTARIOS: Record<string, { u: string; t: string }[]> = {
-  p1: [{ u: 'diego.lift', t: '¡Qué buena progresión en la prensa!' }, { u: 'lau_fit', t: 'Se ve sólido 💪' }],
-  p2: [{ u: 'karla_g', t: 'Ese volumen está durísimo' }],
-  p3: [{ u: 'mario.rk', t: 'Mañana voy por el mismo rutina' }, { u: 'karla_g', t: 'Buen trabajo' }],
-  p4: [],
-};
 
 function anillo(pct: number, className: string) {
   const r = 44, c = 2 * Math.PI * r;
@@ -328,75 +314,10 @@ function Progreso() {
   );
 }
 
-// ─── Pantalla: Feed basado en el HTML de referencia ───────────────────────
-const RUTINAS_COMPARTIR = [
-  { titulo:'Torso A', min:55, ejercicios:['Press inclinado','Jalón al pecho','Remo con barra'] },
-  { titulo:'Pierna B', min:58, ejercicios:['Prensa 45°','Sentadilla búlgara','Curl femoral'] },
-  { titulo:'Empuje', min:47, ejercicios:['Press militar','Fondos'] },
-];
-
-const SERIES_MOCK: Record<string, number[]> = {
-  'Prensa 45°': [150, 170, 180, 180], 'Sentadilla búlgara': [35, 40, 40], 'Curl femoral': [60, 70, 70],
-  'Press inclinado': [145, 165, 175, 185], 'Jalón al pecho': [100, 115, 120], 'Remo con barra': [115, 125, 135],
-  'Curl martillo': [20, 25, 25], 'Sentadilla': [115, 135, 145], 'Press militar': [45, 50, 55],
-  'Dominadas': [0, 0, 0], 'Curl predicador': [25, 30, 30], 'Fondos': [0, 0, 0],
-};
-
+// El prototipo reutiliza el Feed conectado para que publicar, comentar y compartir
+// funcionen sobre los entrenos reales de la cuenta.
 function Feed() {
-  const [vista, setVista] = useState<'siguiendo' | 'descubrir'>('siguiendo');
-  const [invitado, setInvitado] = useState(false);
-  const [publicaciones, setPublicaciones] = useState(POSTS);
-  const [notasFeed, setNotasFeed] = useState<Record<string, string>>({});
-  const [notaCompartir, setNotaCompartir] = useState('');
-  const [compartir, setCompartir] = useState(false);
-  const [abierto, setAbierto] = useState<string | null>(null);
-  const [estado, setEstado] = useState(() => Object.fromEntries(POSTS.map(p => [p.id, { liked: p.liked, likes: p.likes, seguido: p.seguido }])) as Record<string, { liked: boolean; likes: number; seguido: boolean }>);
-  const posts = publicaciones.filter(p => (vista === 'siguiendo' ? estado[p.id]?.seguido : !estado[p.id]?.seguido));
-  const like = (id: string) => setEstado(s => { const p=s[id]; return p ? {...s,[id]:{...p,liked:!p.liked,likes:p.likes+(p.liked?-1:1)}} : s; });
-  const seguir = (id: string) => setEstado(s => { const p=s[id]; return p ? {...s,[id]:{...p,seguido:!p.seguido}} : s; });
-  const compartirRutina = (r: typeof RUTINAS_COMPARTIR[number]) => {
-    const id = `rutina-${Date.now()}`;
-    const post = { id, usuario:'tu', nombre:'Tú', titulo:r.titulo, hace:'ahora', min:r.min, ejercicios:[...r.ejercicios], likes:0, liked:false, coms:0, seguido:true };
-    setPublicaciones(ps => [post,...ps]);
-    setEstado(es => ({...es,[id]:{liked:false,likes:0,seguido:true}}));
-    if (notaCompartir.trim()) setNotasFeed(ns => ({...ns,[id]:notaCompartir.trim()}));
-    setNotaCompartir(''); setCompartir(false); setVista('siguiendo');
-  };
-  const invitar = async () => {
-    try { await navigator.clipboard.writeText(location.origin); } catch { /* copia no disponible */ }
-    setInvitado(true); window.setTimeout(() => setInvitado(false), 1800);
-  };
-  return (
-    <div className="px-pantalla px-feed-mock">
-      <header className="px-titulo"><h1>Feed</h1><button className="feed-invite" onClick={() => void invitar()}>{invitado ? 'Copiado ✓' : 'Invitar'}</button></header>
-      <div className="feed-page">
-        <div className="feed-tabs" role="tablist" aria-label="Entrenos del feed">
-          {(['siguiendo','descubrir'] as const).map(v=><button key={v} role="tab" aria-selected={vista===v} className={vista===v?'activa':''} onClick={()=>setVista(v)}>{v==='siguiendo'?'Siguiendo':'Descubrir'}</button>)}
-          <i className={vista==='siguiendo'?'izquierda':'derecha'}/>
-        </div>
-        <button className="feed-comparte" onClick={()=>setCompartir(true)}><span className="feed-plus">+</span><span><b>Comparte una rutina</b><small>Tu gente la guarda y la usa en su entreno</small></span></button>
-        {posts.length===0&&<p className="feed-vacio">Nadie por aquí todavía. Pasa a Descubrir.</p>}
-        <div className="feed-linea">{posts.map(p=>{
-          const e=estado[p.id]!; const racha=({p1:21,p2:9,p3:14,p4:4} as Record<string,number>)[p.id]??7;
-          return <article className="feed-entry" key={p.id}>
-            <div className="feed-avatar" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><circle className="feed-ring" cx="24" cy="24" r="21" style={{strokeDasharray:`${Math.min(1,racha/30)*132} 132`}}/></svg><b>{p.nombre.slice(0,1)}</b></div>
-            <header className="feed-entry-top"><div className="feed-author"><b>{p.nombre}</b><span>@{p.usuario}</span></div><time>{p.hace}</time>{vista==='descubrir'&&<button className={`feed-follow ${e.seguido?'siguiendo':''}`} onClick={()=>seguir(p.id)}>{e.seguido?'Siguiendo':'Seguir'}</button>}</header>
-            <h2 className="feed-workout">{p.titulo}</h2>{notasFeed[p.id]&&<p className="feed-caption">{notasFeed[p.id]}</p>}<div className="feed-meta"><span>{p.min} min</span><span>{p.ejercicios.length} ejercicios</span><span>Racha de {racha} días</span></div>
-            <div className="feed-ejercicios">{p.ejercicios.map((ej,j)=>{const sets=SERIES_MOCK[ej]??[20,25,25];const mx=Math.max(...sets);const mn=Math.min(...sets);return <div className="feed-row" key={ej}><div className="feed-ex-info"><b>{ej}</b><small>{sets.length} series · {mx||'peso corporal'} lb</small>{((p.id==='p2'&&ej==='Press inclinado')||(p.id==='p1'&&j===0))&&<span className="feed-pr">Récord personal</span>}</div><div className="feed-sets" aria-label={`${sets.length} series`}>{sets.map((v,k)=><i key={k} className={((p.id==='p2'&&ej==='Press inclinado'&&k===3)||(p.id==='p1'&&j===0&&k===3))?'pr':''} style={{height:`${mx===mn?18:10+(v-mn)/(mx-mn)*18}px`}}/>)}</div></div>})}</div>
-            <div className="feed-acciones"><button className={`feed-aplauso ${e.liked?'on':''}`} onClick={()=>like(p.id)} aria-pressed={e.liked}><span>👏</span>{e.likes}</button><button className="feed-icon-action" onClick={()=>setAbierto(v=>v===p.id?null:p.id)}><span>💬</span>{COMENTARIOS[p.id]?.length??0}</button><button className="feed-icon-action" onClick={()=>void invitar()}><span>↗</span>Enviar</button></div>
-            {abierto===p.id&&<ComentariosMock id={p.id} titulo={p.titulo}/>}
-          </article>;
-        })}</div>
-      </div>
-      {compartir&&<div className="feed-scrim" onClick={()=>setCompartir(false)}><section className="feed-sheet" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><i className="feed-grab"/><h2>Comparte una rutina</h2><p>Agrega un comentario para tu gente (opcional).</p><textarea className="feed-share-note" value={notaCompartir} onChange={e=>setNotaCompartir(e.target.value)} maxLength={280} placeholder="Escribe un comentario…" aria-label="Comentario al compartir la rutina"/>{RUTINAS_COMPARTIR.map(r=><div className="feed-propio" key={r.titulo}><span><b>{r.titulo}</b><small>{r.ejercicios.length} ejercicios · {r.min} min</small></span><button onClick={()=>compartirRutina(r)}>Publicar</button></div>)}<button className="feed-close" onClick={()=>setCompartir(false)}>Cerrar</button></section></div>}
-    </div>
-  );
-}
-
-function ComentariosMock({id,titulo}:{id:string;titulo:string}) {
-  const [texto,setTexto]=useState('');
-  const [comentarios,setComentarios]=useState(COMENTARIOS[id]??[]);
-  return <div className="feed-comentarios">{comentarios.map((c,i)=><div className="feed-comment" key={i}><b className="feed-comment-avatar">{c.u.slice(0,1)}</b><span><strong>@{c.u}</strong> {c.t}</span></div>)}<div className="feed-quick">{['¡Qué bestia!','¿Qué peso usas?','Me la guardo'].map(q=><button key={q} onClick={()=>setTexto(q)}>{q}</button>)}</div><form className="feed-compose" onSubmit={e=>{e.preventDefault();if(texto.trim()){setComentarios([...comentarios,{u:'tú',t:texto.trim()}]);setTexto('')}}}><input aria-label={`Comentar ${titulo}`} placeholder="Escribe un comentario" value={texto} onChange={e=>setTexto(e.target.value)}/><button disabled={!texto.trim()}>Enviar</button></form></div>;
+  return <FeedPage />;
 }
 
 // ─── Pantalla: Perfil muscular ───────────────────────────────────────────

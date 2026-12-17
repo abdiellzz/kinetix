@@ -526,6 +526,5 @@
 @media (prefers-reduced-motion:reduce) { .px-nav-btn,.px-nav-btn span,.px-nav-go { transition:none; } }
 .px-dock-dot { position:absolute; top:8px; right:8px; width:9px; height:9px; border:2px solid var(--dock-bg); border-radius:50%; background:#ff9a3c; }
 .px-nav-btn.activa .px-dock-dot { display:none; }
-.px-app:has(.px-feed-mock) { background:#0d1016; color:#e9edf5; }
-.px-feed-mock { width:100%; max-width:430px; min-height:100%; margin:0 auto; color:#e9edf5; }
-.px-feed-mock .px-titulo { color:#e9edf5; }
+.px-app:has(.feed-page) { background:#0d1016; color:#e9edf5; }
+.px-app:has(.feed-page) .pantalla { width:100%; max-width:430px; margin:0 auto; }
