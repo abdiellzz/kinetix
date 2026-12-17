@@ -1,0 +1,62 @@
+.pf-portada,.pf-panel,.pf-rango,.pf-lista { position: relative; overflow: hidden; border: 1px solid var(--linea); border-radius: 22px; background: var(--sup); }
+.pf-portada { padding: 22px; color: #f5f8ff; background: radial-gradient(ellipse at 92% 8%, #276c89 0, transparent 38%), linear-gradient(135deg,#111d2d,#172d42 62%,#153c4b); border-color: #23435b; }
+.pf-portada-orbe { position:absolute; width:220px; height:220px; right:-105px; top:-130px; border:1px solid #76d9ff38; border-radius:50%; box-shadow:0 0 0 22px #76d9ff0b,0 0 0 48px #76d9ff08; }
+.pf-identidad { position:relative; display:flex; align-items:center; gap:14px; }
+.pf-avatar { display:grid; place-items:center; width:64px; height:64px; flex:none; border-radius:20px; background:linear-gradient(145deg,#4bd9db,#2675ed); color:#071a2b; font-size:29px; font-weight:900; box-shadow:0 8px 28px #28c8e34b; }
+.pf-eyebrow { display:block; color:#71c9e1; font-size:10px; font-weight:800; letter-spacing:.15em; }
+.pf-identidad h2 { margin:4px 0 0; font-size:25px; letter-spacing:.02em; }
+.pf-identidad p { margin:3px 0 0; color:#b3c4d2; font-size:13px; }
+.pf-nivel-global { margin-left:auto; border:1px solid #6fcce34d; border-radius:12px; padding:8px 10px; color:#8eabba; font-size:9px; letter-spacing:.13em; line-height:1.7; text-align:center; }
+.pf-nivel-global b { color:#75e8db; font-size:10px; }
+.pf-resumen { position:relative; display:grid; grid-template-columns:repeat(3,1fr); margin-top:22px; padding-top:16px; border-top:1px solid #ffffff20; }
+.pf-resumen span { display:grid; gap:2px; text-align:center; }
+.pf-resumen span+span { border-left:1px solid #ffffff20; }
+.pf-resumen b { font-size:22px; font-variant-numeric:tabular-nums; }
+.pf-resumen small { color:#a9bdcd; font-size:10px; }
+.pf-panel,.pf-lista { padding:18px; }
+.pf-panel-cab { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.pf-panel-cab h2 { margin:4px 0 0; font-size:18px; }
+.pf-dot { color:#60dfc2; font-size:9px; font-weight:800; letter-spacing:.09em; white-space:nowrap; }
+.pf-mapa { display:flex; align-items:center; justify-content:center; gap:4px; min-height:300px; padding:10px 0 2px; background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--azul) 10%,transparent),transparent 59%); }
+.pf-figura-col { display:flex; flex-direction:column; align-items:center; gap:5px; color:var(--tenue); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; }
+.pf-figura { width:min(31vw,155px); height:290px; overflow:visible; }
+.pf-silueta { fill:#213044; stroke:#53657b; stroke-width:1.4; stroke-linejoin:round; }
+.pf-zona { stroke:#152235; stroke-width:1; opacity:.96; cursor:pointer; transition:filter .16s ease,opacity .16s ease,stroke-width .16s ease; }
+.pf-zona:hover,.pf-zona:focus-visible,.pf-zona.elegida { filter:brightness(1.25); stroke:#f8ffff; stroke-width:2; outline:none; }
+.pf-zona.reciente { fill:#47e0b2; }
+.pf-zona.activo { fill:#f6b94e; }
+.pf-zona.antiguo { fill:#8a78ec; }
+.pf-zona.sin-datos { fill:#435166; }
+.pf-lineas { fill:none; stroke:#91a5bb50; stroke-width:1; stroke-linecap:round; pointer-events:none; }
+.pf-mapa-centro { display:grid; justify-items:center; gap:8px; color:var(--tenue); font-size:8px; font-weight:800; letter-spacing:.12em; text-align:center; }
+.pf-mapa-centro i { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--azul-l); color:var(--azul); font-size:15px; font-style:normal; }
+.pf-leyenda { display:flex; flex-wrap:wrap; justify-content:center; gap:9px 14px; padding-top:13px; border-top:1px solid var(--linea); }
+.pf-leyenda span { display:flex; align-items:center; gap:5px; color:var(--tenue); font-size:10px; }
+.pf-leyenda i,.pf-mini { display:inline-block; width:9px; height:9px; flex:none; border-radius:50%; }
+.pf-leyenda .reciente,.pf-mini.reciente { background:#47e0b2; }
+.pf-leyenda .activo,.pf-mini.activo { background:#f6b94e; }
+.pf-leyenda .antiguo,.pf-mini.antiguo { background:#8a78ec; }
+.pf-leyenda .sin-datos,.pf-mini.sin-datos { background:#435166; }
+.pf-rango { display:flex; gap:13px; align-items:flex-start; padding:17px; border-color:#2f7c87; background:linear-gradient(115deg,color-mix(in srgb,#27cdb0 13%,var(--sup)),var(--sup) 70%); }
+.pf-rango-icono { display:grid; place-items:center; width:42px; height:42px; flex:none; border:1px solid #52d9c055; border-radius:14px; background:#2bd8b01a; color:#69e6c9; font-size:20px; font-weight:800; }
+.pf-rango-info { min-width:0; flex:1; }
+.pf-rango-info .pf-eyebrow { font-size:9px; }
+.pf-rango-info h2 { display:flex; flex-wrap:wrap; align-items:baseline; gap:7px; margin:3px 0; font-size:18px; }
+.pf-rango-info h2 b { color:#63dfc2; font-size:12px; }
+.pf-rango-info p { margin:0 0 10px; color:var(--tenue); font-size:11px; }
+.pf-segmentos { display:flex; gap:4px; margin-bottom:5px; }
+.pf-segmentos i { width:25%; height:5px; border-radius:99px; background:var(--linea); }
+.pf-segmentos i.lleno { background:linear-gradient(90deg,#37d5ba,#70e4a4); box-shadow:0 0 9px #37d5ba55; }
+.pf-rango-info>small { color:var(--tenue); font-size:10px; }
+.pf-musculos { display:grid; gap:2px; margin-top:12px; }
+.pf-musculo { display:grid; grid-template-columns:10px minmax(92px,1fr) minmax(60px,.7fr) 30px; align-items:center; gap:9px; width:100%; padding:10px 7px; border:0; border-radius:10px; background:transparent; color:var(--tinta); text-align:left; cursor:pointer; }
+.pf-musculo:hover,.pf-musculo.seleccionado { background:color-mix(in srgb,var(--azul) 10%,var(--sup)); }
+.pf-musculo>span:nth-child(2) { display:grid; gap:2px; }
+.pf-musculo b { font-size:12px; }
+.pf-musculo small { color:var(--tenue); font-size:9px; }
+.pf-barra { height:5px; overflow:hidden; border-radius:99px; background:var(--linea); }
+.pf-barra i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#38ccb6,#77e4ad); transition:width .25s ease; }
+.pf-musculo strong { color:var(--tenue); font-size:10px; text-align:right; }
+.pf-nota { margin:0; color:var(--tenue); font-size:10px; line-height:1.5; text-align:center; }
+@media (min-width:720px) { .pf-mapa { gap:22px; }.pf-figura { width:180px; height:320px; }.pf-musculo { grid-template-columns:12px minmax(140px,1fr) minmax(100px,.7fr) 38px; } }
+@media (prefers-reduced-motion:reduce) { .pf-zona,.pf-barra i { transition:none; } }

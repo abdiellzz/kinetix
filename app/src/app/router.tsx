@@ -13,6 +13,7 @@ const CoachPage = lazy(() => import('../features/coach/CoachPage'));
 const CuerpoPage = lazy(() => import('../features/cuerpo/CuerpoPage'));
 const PlanPage = lazy(() => import('../features/plan/PlanPage'));
 const FeedPage = lazy(() => import('../features/social/FeedPage'));
+const PerfilPage = lazy(() => import('../features/perfil/PerfilPage'));
 const PrototipoPage = lazy(() => import('../features/prototipo/PrototipoPage'));
 
 const conCarga = (C: React.ComponentType) => (
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
       { path: 'coach', element: conCarga(CoachPage) },
       { path: 'cuerpo', element: conCarga(CuerpoPage) },
       { path: 'plan', element: conCarga(PlanPage) },
+      { path: 'perfil', element: conCarga(PerfilPage) },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

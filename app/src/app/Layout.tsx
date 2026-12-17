@@ -9,6 +9,7 @@ const ICONOS = {
   coach: <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" fill="none" strokeWidth="2" strokeLinejoin="round" />,
   cuerpo: <path d="M6 20h12M8 20l1-11h6l1 11M12 4v5M9.5 6.5h5" fill="none" strokeWidth="2" strokeLinecap="round" />,
   plan: <path d="M6 4h12v16H6zM9 9h6M9 13h6M9 17h3" fill="none" strokeWidth="2" strokeLinecap="round" />,
+  perfil: <path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM5 21a7 7 0 0 1 14 0" fill="none" strokeWidth="2" strokeLinecap="round" />,
 };
 
 const PESTANAS = [
@@ -18,6 +19,7 @@ const PESTANAS = [
   { a: '/coach', txt: 'Coach', icono: ICONOS.coach },
   { a: '/cuerpo', txt: 'Cuerpo', icono: ICONOS.cuerpo },
   { a: '/plan', txt: 'Plan', icono: ICONOS.plan },
+  { a: '/perfil', txt: 'Perfil', icono: ICONOS.perfil },
 ];
 
 export default function Layout() {
