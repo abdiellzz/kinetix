@@ -98,3 +98,16 @@ body:has(.pantalla .feed-page) { background:#0d1016; }
 .feed-caption { margin:5px 0 2px; color:#e9edf5; font-size:13px; line-height:1.5; }
 .feed-share-note { width:100%; min-height:78px; margin-bottom:11px; resize:vertical; padding:11px 12px; border:1px solid #262c3b; border-radius:12px; background:#0d1016; color:#e9edf5; font:inherit; font-size:13px; }
 .feed-share-note::placeholder { color:#8c95a8; }
+/* Hilo expandible y acciones para compartir enlaces directos a un entreno. */
+.feed-entry.hilo-abierto { isolation:isolate; padding-bottom:24px; }
+.feed-entry.hilo-abierto::after { position:absolute; content:""; inset:-10px -11px 10px 51px; z-index:-1; border:1px solid #262c3b; border-radius:18px; background:#121620; }
+.feed-icon-action { transition:color .15s ease,background .15s ease; }
+.feed-icon-action.seleccionado { color:#6b9bf8; }
+.feed-icon-action span { font-size:11px; }
+.feed-thread { display:grid; gap:0; margin-top:8px; padding:0 12px 12px; border:1px solid #262c3b; border-radius:14px; background:#0d1016; }
+.feed-thread>header { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px 0; border-bottom:1px solid #262c3b; }
+.feed-thread>header b { color:#e9edf5; font-size:13px; }
+.feed-thread>header button { color:#6b9bf8; font-size:12px; font-weight:700; }
+.feed-thread .feed-comentarios { margin-top:0; border-top:0; }
+.feed-toast { max-width:calc(100vw - 32px); text-align:center; }
+@media (prefers-reduced-motion:reduce) { .feed-icon-action { transition:none; } }

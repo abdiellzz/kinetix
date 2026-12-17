@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Cargando, Fallo, Pantalla } from '../../shared/ui/ui';
 import { useComentar, useComentarios, useFeed, useMegusta, usePerfil, usePublicarEntreno, useSeguir, type Modo, type Post } from './api';
 import './social.css';
@@ -7,8 +7,14 @@ export default function FeedPage() {
   const [modo, setModo] = useState<Modo>('siguiendo');
   const [publicar, setPublicar] = useState(false);
   const [aviso, setAviso] = useState('');
-  const feed = useFeed(modo);
-  const propios = useFeed('siguiendo');
+  const [hiloInicial, setHiloInicial] = useState(() => new URLSearchParams(location.search).get('entreno'));
+  const siguiendo = useFeed('siguiendo');
+  const descubrir = useFeed('descubrir');
+  const existeEnSiguiendo = siguiendo.data?.some(p => p.id === hiloInicial) ?? false;
+  const existeEnDescubrir = descubrir.data?.some(p => p.id === hiloInicial) ?? false;
+  const modoVisible = hiloInicial && existeEnDescubrir && !existeEnSiguiendo ? 'descubrir' : modo;
+  const feed = modoVisible === 'siguiendo' ? siguiendo : descubrir;
+  const propios = siguiendo;
   usePerfil();
 
   async function invitar() {
@@ -25,7 +31,7 @@ export default function FeedPage() {
       <div className="feed-page">
         <div className="feed-tabs" role="tablist" aria-label="Entrenos del feed">
           {(['siguiendo', 'descubrir'] as const).map(v => (
-            <button key={v} role="tab" aria-selected={modo === v} className={modo === v ? 'activa' : ''} onClick={() => setModo(v)}>
+            <button key={v} role="tab" aria-selected={modoVisible === v} className={modoVisible === v ? 'activa' : ''} onClick={() => { setModo(v); setHiloInicial(null); history.replaceState(null, '', '/feed'); }}>
               {v === 'siguiendo' ? 'Siguiendo' : 'Descubrir'}
             </button>
           ))}
@@ -43,7 +49,7 @@ export default function FeedPage() {
           <p className="feed-vacio">{modo === 'siguiendo' ? 'Aún no sigues a nadie. Pasa a Descubrir para encontrar atletas.' : 'No hay entrenos públicos ahora mismo.'}</p>
         )}
         <div className="feed-linea">
-          {feed.data?.map(post => <Entrada key={post.id} post={post} />)}
+          {feed.data?.map(post => <Entrada key={post.id} post={post} hiloInicial={post.id === hiloInicial} avisar={mensaje => { setAviso(mensaje); window.setTimeout(() => setAviso(''), 1800); }} />)}
         </div>
       </div>
 
@@ -52,13 +58,16 @@ export default function FeedPage() {
   );
 }
 
-function Entrada({ post }: { post: Post }) {
-  const [abierto, setAbierto] = useState(false);
+function Entrada({ post, hiloInicial, avisar }: { post: Post; hiloInicial: boolean; avisar: (mensaje: string) => void }) {
+  const [abierto, setAbierto] = useState(hiloInicial);
+  const [compartiendo, setCompartiendo] = useState(false);
+  const articleRef = useRef<HTMLElement>(null);
+  useEffect(() => { if (abierto && hiloInicial) articleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [abierto, hiloInicial]);
   const megusta = useMegusta();
   const seguir = useSeguir();
   const ejercicios = post.ejercicios ?? post.series.map(e => e.ejercicioId);
   return (
-    <article className="feed-entry">
+    <article className={`feed-entry ${abierto ? 'hilo-abierto' : ''}`} ref={articleRef}>
       <div className="feed-avatar" aria-hidden="true">
         <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" /><circle className="feed-ring" cx="24" cy="24" r="21" style={{ strokeDasharray: `${Math.min(1, post.racha / 30) * 132} 132` }} /></svg>
         <b>{(post.nombre || post.usuario).slice(0, 1).toUpperCase()}</b>
@@ -82,15 +91,15 @@ function Entrada({ post }: { post: Post }) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0 0V4.5a1.5 1.5 0 0 1 3 0V10m0 0V6a1.5 1.5 0 0 1 3 0v7m0-3a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.5-2.7L4 15.5a1.5 1.5 0 0 1 2.3-1.9L7 14.5" /></svg>
           <span>{post.likes}</span>
         </button>
-        <button className="feed-icon-action" onClick={() => setAbierto(!abierto)} aria-expanded={abierto}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>{post.comentarios}
+        <button className={`feed-icon-action ${abierto ? 'seleccionado' : ''}`} onClick={() => setAbierto(!abierto)} aria-expanded={abierto} aria-label={abierto ? 'Cerrar hilo de comentarios' : `Abrir hilo de comentarios, ${post.comentarios} comentarios`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>{post.comentarios}<span>{abierto ? 'Cerrar hilo' : 'Abrir hilo'}</span>
         </button>
-        <button className="feed-icon-action" aria-label="Compartir entreno" onClick={() => void compartir(post)}>
+        <button className="feed-icon-action" aria-label="Compartir entreno" onClick={() => { setCompartiendo(true); void compartir(post, avisar).finally(() => setCompartiendo(false)); }} disabled={compartiendo}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7zM11 13l5-5" /></svg>Enviar
         </button>
       </div>
       {(megusta.error || seguir.error) && <p className="feed-error">{String(megusta.error ?? seguir.error)}</p>}
-      {abierto && <Comentarios entrenoId={post.id} />}
+      {abierto && <section className="feed-thread" aria-label={`Hilo del entreno ${post.titulo}`}><header><b>Hilo de conversación</b><button onClick={() => { void compartir(post, avisar); }}>Compartir hilo ↗</button></header><Comentarios entrenoId={post.id} /></section>}
     </article>
   );
 }
@@ -160,11 +169,14 @@ function hace(fecha: string) {
   return dias === 1 ? 'ayer' : `hace ${dias} días`;
 }
 
-async function compartir(post: Post) {
-  const url = `${location.origin}/feed`;
+async function compartir(post: Post, avisar: (mensaje: string) => void) {
+  const url = `${location.origin}/feed?entreno=${encodeURIComponent(post.id)}`;
   const data = { title: `Entreno: ${post.titulo}`, text: `${post.nombre || post.usuario} completó ${post.titulo} en Kinetix`, url };
   try {
     if (navigator.share) await navigator.share(data);
-    else await navigator.clipboard.writeText(url);
-  } catch { /* el usuario puede cancelar el diálogo del sistema */ }
+    else { await navigator.clipboard.writeText(url); avisar('Enlace directo al hilo copiado'); }
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') return;
+    avisar('No se pudo compartir. Intenta copiar el enlace.');
+  }
 }
