@@ -442,6 +442,7 @@ function laminaPrototipo(seleccionado: string) {
     svg.querySelectorAll(`[data-zone="${m.id}"]`).forEach(z => {
       z.setAttribute('data-heat', m.estado);
       z.setAttribute('fill', `url(#${m.estado === 'reciente' ? 'n3' : m.estado === 'activo' ? 'n2' : m.estado === 'antiguo' ? 'n1' : 'n0'})`);
+      z.setAttribute('fill', `url(#${m.estado === 'reciente' ? 'n3' : m.estado === 'activo' ? 'n2' : m.estado === 'antiguo' ? 'n1' : 'n0'})`);
       z.setAttribute('data-selected', String(seleccionado === m.id));
       z.setAttribute('role', 'button');
       z.setAttribute('tabindex', '0');

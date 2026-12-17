@@ -76,3 +76,5 @@
 @media (min-width:720px) { .px-perfil-lamina-svg svg { min-width:0; } }
 .px-perfil-lamina { padding:0; border:0; overflow:visible; background:transparent; }
 .px-perfil-lamina-svg { overflow:visible; border:0; background:transparent; }
+.px-perfil-lamina-svg svg { width:86%; max-width:430px; min-width:0; margin-inline:auto; }
+.px-perfil-lamina-svg [data-zone] { stroke-width:1.3; }

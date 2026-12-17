@@ -59,3 +59,6 @@
 .pf-lamina-panel { padding:0; border:0; overflow:visible; background:transparent; }
 .pf-lamina-scroll { margin:0; overflow:visible; border:0; background:transparent; }
 .pf-lamina-svg { background:transparent; }
+/* Figura anatómica contenida y centrada; conserva el detalle de la lámina. */
+.pf-lamina-svg { width:86%; max-width:430px; margin-inline:auto; }
+.pf-lamina-svg [data-zone] { stroke-width:1.3; }

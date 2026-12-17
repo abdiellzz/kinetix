@@ -15,6 +15,7 @@ function crearLamina(datos: ReturnType<typeof actividadPorMusculo>, nombre: stri
     svg.querySelectorAll(`[data-zone="${m.id}"]`).forEach(zona => {
       zona.setAttribute('data-heat', heat);
       zona.setAttribute('fill', `url(#${heat === 'reciente' ? 'n3' : heat === 'activo' ? 'n2' : heat === 'antiguo' ? 'n1' : 'n0'})`);
+      zona.setAttribute('fill', `url(#${heat === 'reciente' ? 'n3' : heat === 'activo' ? 'n2' : heat === 'antiguo' ? 'n1' : 'n0'})`);
       zona.setAttribute('data-selected', String(seleccionado === m.id));
       zona.setAttribute('role', 'button');
       zona.setAttribute('tabindex', '0');
