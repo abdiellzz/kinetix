@@ -95,3 +95,6 @@
 .feed-entry-top { align-items:center; }
 .feed-follow { position:static; flex:none; padding:6px 10px; }
 body:has(.pantalla .feed-page) { background:#0d1016; }
+.feed-caption { margin:5px 0 2px; color:#e9edf5; font-size:13px; line-height:1.5; }
+.feed-share-note { width:100%; min-height:78px; margin-bottom:11px; resize:vertical; padding:11px 12px; border:1px solid #262c3b; border-radius:12px; background:#0d1016; color:#e9edf5; font:inherit; font-size:13px; }
+.feed-share-note::placeholder { color:#8c95a8; }

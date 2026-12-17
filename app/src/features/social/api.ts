@@ -21,11 +21,12 @@ export type Post = {
   liked: boolean;
   comentarios: number;
   publico: boolean;
+  nota: string | null;
   racha: number;
   series: { ejercicioId: string; sets: { carga: number | null; reps: number; pr: boolean }[] }[];
 };
 
-const CAMPOS = 'id, titulo, fecha, iniciado_at, terminado_at, user_id, ejercicios, publico';
+const CAMPOS = 'id, titulo, fecha, iniciado_at, terminado_at, user_id, ejercicios, publico, nota';
 
 async function uid(): Promise<string> {
   const { data: { user } } = await sb.auth.getUser();
@@ -158,6 +159,7 @@ export function useFeed(modo: Modo) {
         liked: likes.some(l => l.entreno_id === f.id && l.user_id === yo),
         comentarios: coms.filter(c => c.entreno_id === f.id).length,
         publico: f.publico,
+        nota: f.nota,
         racha: rachas.get(f.user_id) ?? 0,
         series: seriesEntreno.get(f.id) ?? [],
       }));
@@ -219,8 +221,8 @@ export function useComentar(entrenoId: string) {
 export function usePublicarEntreno() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ entreno, publico }: { entreno: string; publico: boolean }) =>
-      hecho(await sb.from('entrenos').update({ publico }).eq('id', entreno)),
+    mutationFn: async ({ entreno, publico, nota }: { entreno: string; publico: boolean; nota: string | null }) =>
+      hecho(await sb.from('entrenos').update({ publico, nota }).eq('id', entreno)),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }),
   });
 }

@@ -69,6 +69,7 @@ function Entrada({ post }: { post: Post }) {
         {!post.esMio && <button className={`feed-follow ${post.seguido ? 'siguiendo' : ''}`} onClick={() => seguir.mutate({ seguido: post.user_id, seguir: !post.seguido })} disabled={seguir.isPending}>{post.seguido ? 'Siguiendo' : 'Seguir'}</button>}
       </header>
       <h2 className="feed-workout">{post.titulo}</h2>
+      {post.nota && <p className="feed-caption">{post.nota}</p>}
       <div className="feed-meta"><span>{post.minutos ?? '—'} min</span><span>{ejercicios.length} ejercicios</span><span>Racha de {post.racha} días</span></div>
       <div className="feed-ejercicios">
         {ejercicios.map((id, i) => {
@@ -134,13 +135,15 @@ function Comentarios({ entrenoId }: { entrenoId: string }) {
 
 function PublicarSheet({ posts, cerrar }: { posts: Post[]; cerrar: () => void }) {
   const publicar = usePublicarEntreno();
+  const [comentario, setComentario] = useState('');
   return (
     <div className="feed-scrim" onClick={cerrar}>
       <section className="feed-sheet" role="dialog" aria-modal="true" aria-labelledby="publicar-titulo" onClick={e => e.stopPropagation()}>
         <i className="feed-grab" />
         <h2 id="publicar-titulo">Comparte un entreno</h2><p>Hazlo público para que otros puedan verlo en Descubrir.</p>
+        <textarea className="feed-share-note" value={comentario} onChange={e => setComentario(e.target.value)} maxLength={280} placeholder="Agrega un comentario para tu gente (opcional)" aria-label="Comentario al compartir" />
         {posts.length === 0 ? <p className="feed-no-mios">Aún no tienes entrenos terminados para compartir.</p> : <div className="feed-propios">
-          {posts.map(p => <div className="feed-propio" key={p.id}><span><b>{p.titulo}</b><small>{p.minutos ?? '—'} min · {p.ejercicios?.length ?? 0} ejercicios</small></span><button className={p.publico ? 'publicado' : ''} disabled={publicar.isPending} onClick={() => publicar.mutate({ entreno: p.id, publico: !p.publico })}>{p.publico ? 'Publicado ✓' : 'Publicar'}</button></div>)}
+          {posts.map(p => <div className="feed-propio" key={p.id}><span><b>{p.titulo}</b><small>{p.minutos ?? '—'} min · {p.ejercicios?.length ?? 0} ejercicios</small></span><button className={p.publico ? 'publicado' : ''} disabled={publicar.isPending} onClick={() => publicar.mutate({ entreno: p.id, publico: !p.publico, nota: comentario.trim() || p.nota })}>{p.publico ? 'Publicado ✓' : 'Publicar'}</button></div>)}
         </div>}
         {publicar.error && <p className="feed-error">{String(publicar.error)}</p>}
         <button className="feed-close" onClick={cerrar}>Listo</button>
