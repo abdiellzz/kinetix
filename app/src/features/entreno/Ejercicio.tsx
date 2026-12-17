@@ -79,7 +79,7 @@ export default function Ejercicio(p: Props) {
         </button>
         <button className="ejercicio-mas" onClick={() => setOpciones(!opciones)} aria-expanded={opciones} aria-label={`Opciones de ${p.nombre}`}>⋯</button>
       </div>
-      {p.abierto && visual && <figure className="ejercicio-demo"><img src={visual.src} alt={visual.alt} /><figcaption>{visual.grupo} · “{visual.titulo}” de {visual.autor} (<a href={visual.fuente} target="_blank" rel="noreferrer">fuente</a>) · <a href={visual.licenciaUrl} target="_blank" rel="noreferrer">{visual.licencia}</a></figcaption></figure>}
+      {p.abierto && visual && <figure className="ejercicio-demo"><img src={visual.src} alt={visual.alt} /><figcaption>{visual.grupo} · “{visual.titulo}” · {visual.autor}{visual.fuente && <> · <a href={visual.fuente} target="_blank" rel="noreferrer">fuente</a></>}{visual.licenciaUrl ? <> · <a href={visual.licenciaUrl} target="_blank" rel="noreferrer">{visual.licencia}</a></> : ` · ${visual.licencia}`}</figcaption></figure>}
       {opciones && (
         <div className="ejercicio-menu">
           <button onClick={accion(p.menu.subir)} disabled={!p.menu.subir}>↑ Subir</button>

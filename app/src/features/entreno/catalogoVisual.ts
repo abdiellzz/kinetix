@@ -4,9 +4,9 @@ export type VisualEjercicio = {
   grupo: string;
   titulo: string;
   autor: string;
-  licencia: 'CC BY-SA 3.0' | 'CC BY-SA 4.0';
-  licenciaUrl: string;
-  fuente: string;
+  licencia: string;
+  licenciaUrl?: string;
+  fuente?: string;
 };
 
 // Recursos locales y sus datos de atribución. Conservamos autor, página fuente y licencia.
@@ -19,11 +19,10 @@ export const visualesEjercicios: Record<string, VisualEjercicio> = {
     fuente: 'https://commons.wikimedia.org/wiki/File:Bench-press-1.png',
   },
   'sentadilla-unilateral-barra': {
-    src: '/ejercicios/sentadilla-unilateral-barra.jpg',
-    alt: 'Referencia visual de sentadilla unilateral con barra',
-    titulo: 'Unilateral barbell back squat squatting',
-    grupo: 'Piernas · glúteos', autor: 'RickyBennison', licencia: 'CC BY-SA 4.0', licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-    fuente: 'https://commons.wikimedia.org/wiki/File:Unilateral_barbell_back_squat_squatting.jpg',
+    src: '/ejercicios/sentadilla-unilateral-barra.png',
+    alt: 'Dibujo de una sentadilla unilateral con barra, aislado y sin fondo',
+    titulo: 'Sentadilla unilateral con barra',
+    grupo: 'Piernas · glúteos', autor: 'Ilustración generada para Kinetix', licencia: 'Creación propia con IA',
   },
   'peso-muerto-convencional': {
     src: '/ejercicios/peso-muerto.png',
@@ -40,7 +39,7 @@ export const visualesEjercicios: Record<string, VisualEjercicio> = {
     fuente: 'https://commons.wikimedia.org/wiki/File:Cable-seated-rows-1.png',
   },
   'jalon-al-pecho': {
-    src: '/ejercicios/jalon-al-pecho.gif',
+    src: '/ejercicios/jalon-al-pecho.png',
     alt: 'Ilustración del jalón al pecho con agarre ancho',
     titulo: 'Wide-grip-lat-pull-down-1.gif',
     grupo: 'Espalda · bíceps', autor: 'Everkinetic', licencia: 'CC BY-SA 3.0', licenciaUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
