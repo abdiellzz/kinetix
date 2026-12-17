@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Cargando, Fallo, Pantalla } from '../../shared/ui/ui';
-import { useComentar, useComentarios, useFeed, useMegusta, usePerfil, usePublicarEntreno, useSeguir, type Modo, type Post } from './api';
+import { useComentar, useComentarios, useEntrenosPerfil, useFeed, useGuardarPerfil, useMegusta, usePerfil, usePersonas, usePublicarEntreno, useRelacionesSocial, useSeguir, type Modo, type PersonaSocial, type PerfilSocial, type Post } from './api';
 import './social.css';
 
 export default function FeedPage() {
-  const [modo, setModo] = useState<Modo>('descubrir');
+  const [modo, setModo] = useState<Modo | 'personas'>('descubrir');
   const [publicar, setPublicar] = useState(false);
+  const [abrirMiPerfil, setAbrirMiPerfil] = useState(false);
+  const [personaSeleccionada, setPersonaSeleccionada] = useState<PersonaSocial | null>(null);
+  const [busqueda, setBusqueda] = useState('');
   const [aviso, setAviso] = useState('');
   const [hiloInicial, setHiloInicial] = useState(() => new URLSearchParams(location.search).get('entreno'));
   const siguiendo = useFeed('siguiendo');
@@ -15,7 +18,10 @@ export default function FeedPage() {
   const modoVisible = hiloInicial && existeEnDescubrir && !existeEnSiguiendo ? 'descubrir' : modo;
   const feed = modoVisible === 'siguiendo' ? siguiendo : descubrir;
   const propios = siguiendo;
-  usePerfil();
+  const perfil = usePerfil();
+  const personas = usePersonas(modoVisible === 'personas');
+  const relaciones = useRelacionesSocial(modoVisible === 'personas' || abrirMiPerfil);
+  const siguiendoIds = new Set(relaciones.data?.siguiendo.map(p => p.user_id) ?? []);
 
   async function invitar() {
     const url = `${location.origin}/feed`;
@@ -29,31 +35,42 @@ export default function FeedPage() {
   }
 
   return (
-    <Pantalla titulo="FEED" accion={<button className="feed-invite" onClick={() => void invitar()}>Invitar</button>}>
+    <Pantalla titulo="FEED" accion={<div className="feed-cab-acciones"><button className="feed-invite" onClick={() => void invitar()}>Invitar</button><button className="feed-invite" onClick={() => setAbrirMiPerfil(true)}>Mi perfil</button></div>}>
       <div className="feed-page">
-        <div className="feed-tabs" role="tablist" aria-label="Entrenos del feed">
-          {(['descubrir', 'siguiendo'] as const).map(v => (
+        <div className="feed-tabs" role="tablist" aria-label="Feed social">
+          {(['descubrir', 'siguiendo', 'personas'] as const).map(v => (
             <button key={v} role="tab" aria-selected={modoVisible === v} className={modoVisible === v ? 'activa' : ''} onClick={() => { setModo(v); setHiloInicial(null); history.replaceState(null, '', '/feed'); }}>
-              {v === 'siguiendo' ? 'Siguiendo' : 'Descubrir'}
+              {v === 'siguiendo' ? 'Siguiendo' : v === 'personas' ? 'Personas' : 'Descubrir'}
             </button>
           ))}
-          <i className={modoVisible === 'descubrir' ? 'izquierda' : 'derecha'} />
+          <i className={modoVisible === 'descubrir' ? 'izquierda' : modoVisible === 'siguiendo' ? 'centro' : 'derecha'} />
         </div>
 
-        <button className="feed-comparte" onClick={() => setPublicar(true)}>
-          <span className="feed-plus">+</span><span><b>Comparte un entreno</b><small>Tu gente lo verá en su feed</small></span>
-        </button>
-
-        {aviso && <p className="feed-toast" role="status">{aviso}</p>}
-        {feed.error && <Fallo error={feed.error} reintentar={() => void feed.refetch()} />}
-        {feed.isPending && <Cargando />}
-        {feed.data?.length === 0 && (
-          <p className="feed-vacio">{modoVisible === 'siguiendo' ? 'Aún no sigues a nadie. Pasa a Descubrir para encontrar atletas.' : 'No hay entrenos públicos ahora mismo.'}</p>
-        )}
-        <div className="feed-linea">
-          {feed.data?.map(post => <Entrada key={post.id} post={post} hiloInicial={post.id === hiloInicial} avisar={mensaje => { setAviso(mensaje); window.setTimeout(() => setAviso(''), 1800); }} />)}
-        </div>
+        {modoVisible !== 'personas' ? <>
+          <button className="feed-comparte" onClick={() => setPublicar(true)}>
+            <span className="feed-plus">+</span><span><b>Comparte un entreno</b><small>Tu gente lo verá en su feed</small></span>
+          </button>
+          {aviso && <p className="feed-toast" role="status">{aviso}</p>}
+          {feed.error && <Fallo error={feed.error} reintentar={() => void feed.refetch()} />}
+          {feed.isPending && <Cargando />}
+          {feed.data?.length === 0 && (
+            <p className="feed-vacio">{modoVisible === 'siguiendo' ? 'Aún no sigues a nadie. Entra en Personas para encontrar atletas.' : 'No hay entrenos públicos ahora mismo.'}</p>
+          )}
+          <div className="feed-linea">
+            {feed.data?.map(post => <Entrada key={post.id} post={post} hiloInicial={post.id === hiloInicial} abrirPerfil={persona => setPersonaSeleccionada(persona)} avisar={mensaje => { setAviso(mensaje); window.setTimeout(() => setAviso(''), 1800); }} />)}
+          </div>
+        </> : <>
+          <label className="feed-search"><span>⌕</span><input aria-label="Buscar atletas" placeholder="Encuentra atletas por nombre o usuario" onChange={e => setBusqueda(e.target.value)} /></label>
+          {personas.error && <Fallo error={personas.error} reintentar={() => void personas.refetch()} />}
+          {relaciones.error && <Fallo error={relaciones.error} reintentar={() => void relaciones.refetch()} />}
+          {(personas.isPending || relaciones.isPending) && <Cargando />}
+          <p className="feed-counts">{relaciones.data?.seguidores.length ?? 0} te siguen · {relaciones.data?.siguiendo.length ?? 0} siguiendo</p>
+          {(personas.data ?? []).filter(p => `${p.nombre} ${p.usuario}`.toLowerCase().includes(busqueda.toLowerCase())).map(p => <TarjetaPersona key={p.user_id} persona={p} siguiendo={siguiendoIds.has(p.user_id)} abrir={() => setPersonaSeleccionada(p)} />)}
+          {personas.data && personas.data.filter(p => `${p.nombre} ${p.usuario}`.toLowerCase().includes(busqueda.toLowerCase())).length === 0 && <p className="feed-vacio">No encontramos atletas con ese nombre.</p>}
+        </>}
       </div>
+      {abrirMiPerfil && perfil.data && <PerfilSheet key={perfil.data.user_id} perfil={perfil.data} propio cerrar={() => setAbrirMiPerfil(false)} abrirPersona={p => { setAbrirMiPerfil(false); setPersonaSeleccionada(p); }} />}
+      {personaSeleccionada && <PerfilSheet key={personaSeleccionada.user_id} perfil={personaSeleccionada} propio={personaSeleccionada.user_id === perfil.data?.user_id} cerrar={() => setPersonaSeleccionada(null)} abrirPersona={p => setPersonaSeleccionada(p)} />}
 
       {publicar && <PublicarSheet posts={propios.data?.filter(p => p.esMio) ?? []} error={propios.error} cerrar={() => setPublicar(false)} alCambiar={esPublico => {
         setModo('siguiendo'); setHiloInicial(null); history.replaceState(null, '', '/feed');
@@ -64,7 +81,7 @@ export default function FeedPage() {
   );
 }
 
-function Entrada({ post, hiloInicial, avisar }: { post: Post; hiloInicial: boolean; avisar: (mensaje: string) => void }) {
+function Entrada({ post, hiloInicial, abrirPerfil, avisar }: { post: Post; hiloInicial: boolean; abrirPerfil: (persona: PersonaSocial) => void; avisar: (mensaje: string) => void }) {
   const [abierto, setAbierto] = useState(hiloInicial);
   const [compartiendo, setCompartiendo] = useState(false);
   const articleRef = useRef<HTMLElement>(null);
@@ -80,7 +97,7 @@ function Entrada({ post, hiloInicial, avisar }: { post: Post; hiloInicial: boole
         <b>{(post.nombre || post.usuario).slice(0, 1).toUpperCase()}</b>
       </div>
       <header className="feed-entry-top">
-        <div className="feed-author"><b>{post.nombre || post.usuario}</b><span>@{post.usuario}</span></div>
+        <button className="feed-author" onClick={() => abrirPerfil({ user_id: post.user_id, usuario: post.usuario, nombre: post.nombre, bio: null })} aria-label={`Ver perfil de ${post.nombre || post.usuario}`}><b>{post.nombre || post.usuario}</b><span>@{post.usuario}</span></button>
         <time>{hace(post.iniciadoAt)}</time>
         {!post.esMio && <button className={`feed-follow ${post.seguido ? 'siguiendo' : ''}`} onClick={() => seguir.mutate({ seguido: post.user_id, seguir: !post.seguido })} disabled={seguir.isPending}>{post.seguido ? 'Siguiendo' : 'Seguir'}</button>}
       </header>
@@ -107,6 +124,68 @@ function Entrada({ post, hiloInicial, avisar }: { post: Post; hiloInicial: boole
       {(megusta.error || seguir.error) && <p className="feed-error">{String(megusta.error ?? seguir.error)}</p>}
       {abierto && <section className="feed-thread" aria-label={`Hilo del entreno ${post.titulo}`}><header><b>Hilo de conversación</b><button onClick={() => { void compartir(post, avisar); }}>Compartir hilo ↗</button></header><Comentarios entrenoId={post.id} /></section>}
     </article>
+  );
+}
+
+function TarjetaPersona({ persona, siguiendo, abrir }: { persona: PersonaSocial; siguiendo: boolean; abrir: () => void }) {
+  const seguir = useSeguir();
+  return (
+    <article className="feed-persona">
+      <button className="feed-persona-info" onClick={abrir}>
+        <b className="feed-persona-avatar">{(persona.nombre || persona.usuario).slice(0, 1).toUpperCase()}</b>
+        <span><strong>{persona.nombre || persona.usuario}</strong><small>@{persona.usuario}</small>{persona.bio && <small className="feed-persona-bio">{persona.bio}</small>}</span>
+      </button>
+      <button className={`feed-follow ${siguiendo ? 'siguiendo' : ''}`} onClick={() => seguir.mutate({ seguido: persona.user_id, seguir: !siguiendo })} disabled={seguir.isPending}>{siguiendo ? 'Siguiendo' : 'Seguir'}</button>
+      {seguir.error && <p className="feed-error">{String(seguir.error)}</p>}
+    </article>
+  );
+}
+
+function PerfilSheet({ perfil, propio, cerrar, abrirPersona }: { perfil: PerfilSocial | PersonaSocial; propio: boolean; cerrar: () => void; abrirPersona: (persona: PersonaSocial) => void }) {
+  const relaciones = useRelacionesSocial(propio);
+  const seguir = useSeguir();
+  const guardar = useGuardarPerfil();
+  const entrenos = useEntrenosPerfil(perfil.user_id);
+  const siguiendo = relaciones.data?.siguiendo.some(p => p.user_id === perfil.user_id) ?? false;
+  const [editando, setEditando] = useState(false);
+  const [lista, setLista] = useState<'seguidores' | 'siguiendo' | null>(null);
+  const [nombre, setNombre] = useState(perfil.nombre);
+  const [usuario, setUsuario] = useState(perfil.usuario);
+  const [bio, setBio] = useState(perfil.bio ?? '');
+  const items = lista === 'seguidores' ? relaciones.data?.seguidores : relaciones.data?.siguiendo;
+  return (
+    <div className="feed-scrim" onClick={cerrar}>
+      <section className="feed-sheet feed-profile-sheet" role="dialog" aria-modal="true" aria-labelledby="social-profile-title" onClick={e => e.stopPropagation()}>
+        <i className="feed-grab" />
+        <button className="feed-profile-close" onClick={cerrar} aria-label="Cerrar perfil">×</button>
+        <div className="feed-profile-head"><b className="feed-profile-avatar">{(perfil.nombre || perfil.usuario).slice(0, 1).toUpperCase()}</b><div><small>PERFIL SOCIAL</small><h2 id="social-profile-title">{perfil.nombre || 'Atleta'}</h2><p>@{perfil.usuario}</p></div></div>
+        {perfil.bio && <p className="feed-profile-bio">{perfil.bio}</p>}
+        {propio && <div className="feed-profile-stats">
+          <button onClick={() => setLista('seguidores')}><b>{relaciones.data?.seguidores.length ?? '—'}</b><small>Seguidores</small></button>
+          <button onClick={() => setLista('siguiendo')}><b>{relaciones.data?.siguiendo.length ?? '—'}</b><small>Siguiendo</small></button>
+          <span><b>{entrenos.data?.length ?? '—'}</b><small>Entrenos públicos</small></span>
+        </div>}
+        {!propio && <button className={`feed-profile-follow ${siguiendo ? 'siguiendo' : ''}`} disabled={seguir.isPending} onClick={() => seguir.mutate({ seguido: perfil.user_id, seguir: !siguiendo })}>{siguiendo ? 'Siguiendo · Dejar de seguir' : 'Seguir atleta'}</button>}
+        {seguir.error && <p className="feed-error">{String(seguir.error)}</p>}
+        {propio && <>
+          {editando ? <form className="feed-profile-form" onSubmit={e => { e.preventDefault(); guardar.mutate({ nombre, usuario, bio }, { onSuccess: () => setEditando(false) }); }}>
+            <label>Nombre<input value={nombre} onChange={e => setNombre(e.target.value)} required maxLength={40} /></label>
+            <label>Usuario<input value={usuario} onChange={e => setUsuario(e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, ''))} required minLength={3} maxLength={20} pattern="[a-z0-9_.]{3,20}" /></label>
+            <label>Bio<textarea value={bio} onChange={e => setBio(e.target.value)} maxLength={160} placeholder="Cuéntale a la comunidad sobre ti" /></label>
+            <button className="feed-profile-follow" disabled={guardar.isPending}>Guardar perfil</button>
+            <button type="button" className="feed-profile-cancel" onClick={() => setEditando(false)}>Cancelar</button>
+          </form> : <button className="feed-profile-follow" onClick={() => setEditando(true)}>Editar mi perfil</button>}
+          {guardar.error && <p className="feed-error">No se pudo guardar: {String(guardar.error)}</p>}
+        </>}
+        {lista && propio && <section className="feed-profile-list"><header><b>{lista === 'seguidores' ? 'Personas que te siguen' : 'Personas que sigues'}</b><button onClick={() => setLista(null)}>Volver</button></header>
+          {relaciones.error && <Fallo error={relaciones.error} />}
+          {!relaciones.isPending && items?.length === 0 && <p className="feed-vacio">Todavía no hay personas aquí.</p>}
+          {items?.map(persona => <button className="feed-persona-link" key={persona.user_id} onClick={() => abrirPersona(persona)}><b className="feed-persona-avatar">{(persona.nombre || persona.usuario).slice(0, 1).toUpperCase()}</b><span><strong>{persona.nombre || persona.usuario}</strong><small>@{persona.usuario}</small></span><span>Ver perfil →</span></button>)}
+        </section>}
+        {!lista && <section className="feed-profile-workouts"><h3>Entrenos compartidos</h3>{entrenos.error && <Fallo error={entrenos.error} />}{entrenos.isPending && <Cargando />}{entrenos.data?.length === 0 && <p>Aún no hay entrenos públicos.</p>}{entrenos.data?.map(e => <article key={e.id}><b>{e.titulo}</b><small>{new Date(`${e.fecha}T12:00:00`).toLocaleDateString('es')}</small>{e.nota && <p>{e.nota}</p>}</article>)}</section>}
+        <button className="feed-close" onClick={cerrar}>Listo</button>
+      </section>
+    </div>
   );
 }
 

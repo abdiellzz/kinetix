@@ -5,6 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { hecho, ok, sb } from '../../shared/api/supabase';
 
 export type Modo = 'siguiendo' | 'descubrir';
+export type PerfilSocial = { user_id: string; usuario: string; nombre: string; bio: string | null; publico: boolean };
+export type PersonaSocial = Pick<PerfilSocial, 'user_id' | 'usuario' | 'nombre' | 'bio'>;
 export type Post = {
   id: string;
   titulo: string;
@@ -57,7 +59,7 @@ export function usePerfil() {
     staleTime: Infinity,
     queryFn: async () => {
       const id = await uid();
-      const propios = ok(await sb.from('perfiles').select('usuario, nombre, bio, publico').eq('user_id', id));
+      const propios = ok(await sb.from('perfiles').select('user_id, usuario, nombre, bio, publico').eq('user_id', id));
       const propio = propios[0];
       if (propio) return propio;
       const { data } = await sb.auth.getSession();
@@ -69,16 +71,84 @@ export function usePerfil() {
       for (const suf of ['', '2', '3', '4', '5']) {
         try {
           hecho(await sb.from('perfiles').insert({ usuario: base + suf, nombre }));
-          return { usuario: base + suf, nombre, bio: null, publico: true };
+          return { user_id: id, usuario: base + suf, nombre, bio: null, publico: true };
         } catch (e) {
           ultimo = e;
           if (!/duplicate|unique/i.test(String(e))) throw e;
           // Pudo ganar una carrera la misma consulta: si ya existe el nuestro, sirve.
-          const otra = ok(await sb.from('perfiles').select('usuario, nombre, bio, publico').eq('user_id', id));
+          const otra = ok(await sb.from('perfiles').select('user_id, usuario, nombre, bio, publico').eq('user_id', id));
           if (otra[0]) return otra[0];
         }
       }
       throw ultimo instanceof Error ? ultimo : new Error('No se pudo crear tu perfil.');
+    },
+  });
+}
+
+export function usePersonas(enabled = true) {
+  return useQuery({
+    queryKey: ['social-people'],
+    enabled,
+    queryFn: async (): Promise<PersonaSocial[]> => {
+      const yo = await uid();
+      return ok(await sb.from('perfiles').select('user_id, usuario, nombre, bio')
+        .eq('publico', true).neq('user_id', yo).order('nombre').limit(100));
+    },
+  });
+}
+
+export function useRelacionesSocial(enabled = true) {
+  return useQuery({
+    queryKey: ['social-relations'],
+    enabled,
+    queryFn: async () => {
+      const yo = await uid();
+      const [seguidores, siguiendo] = await Promise.all([
+        sb.from('seguidores').select('seguidor').eq('seguido', yo),
+        sb.from('seguidores').select('seguido').eq('seguidor', yo),
+      ]);
+      const inbound = ok(seguidores).map(r => r.seguidor);
+      const outbound = ok(siguiendo).map(r => r.seguido);
+      const ids = [...new Set([...inbound, ...outbound])];
+      const perfiles = ids.length
+        ? ok(await sb.from('perfiles').select('user_id, usuario, nombre, bio').in('user_id', ids))
+        : [];
+      const porId = new Map(perfiles.map(p => [p.user_id, p] as const));
+      return {
+        seguidores: inbound.map(id => porId.get(id)).filter((p): p is PersonaSocial => !!p),
+        siguiendo: outbound.map(id => porId.get(id)).filter((p): p is PersonaSocial => !!p),
+      };
+    },
+  });
+}
+
+export function useEntrenosPerfil(userId: string) {
+  return useQuery({
+    queryKey: ['social-profile-workouts', userId],
+    enabled: !!userId,
+    queryFn: async () => ok(await sb.from('entrenos')
+      .select('id, titulo, fecha, iniciado_at, nota')
+      .eq('user_id', userId).eq('publico', true).not('terminado_at', 'is', null)
+      .order('fecha', { ascending: false }).order('iniciado_at', { ascending: false }).limit(20)),
+  });
+}
+
+export function useGuardarPerfil() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (perfil: { usuario: string; nombre: string; bio: string }) => {
+      const id = await uid();
+      hecho(await sb.from('perfiles').update({
+        usuario: perfil.usuario.trim().toLowerCase(),
+        nombre: perfil.nombre.trim(),
+        bio: perfil.bio.trim() || null,
+      }).eq('user_id', id));
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['perfil'] });
+      void qc.invalidateQueries({ queryKey: ['social-people'] });
+      void qc.invalidateQueries({ queryKey: ['social-relations'] });
+      void qc.invalidateQueries({ queryKey: ['feed'] });
     },
   });
 }
@@ -184,7 +254,11 @@ export function useSeguir() {
       seguir
         ? hecho(await sb.from('seguidores').insert({ seguido }))
         : hecho(await sb.from('seguidores').delete().eq('seguido', seguido)),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['feed'] });
+      void qc.invalidateQueries({ queryKey: ['social-people'] });
+      void qc.invalidateQueries({ queryKey: ['social-relations'] });
+    },
   });
 }
 
