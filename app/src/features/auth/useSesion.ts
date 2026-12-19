@@ -9,16 +9,31 @@ export function useSesion() {
   const [sesion, setSesion] = useState<Session | null | undefined>(undefined);
   useEffect(() => {
     let vivo = true;
-    const fijar = (s: Session | null | undefined) => { if (vivo && s !== undefined) setSesion(s); };
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const fijar = (s: Session | null | undefined) => {
+      if (!vivo || s === undefined) return;
+      if (timeout) clearTimeout(timeout);
+      setSesion(s);
+    };
+
+    // No dejes la pantalla en "Cargando" si el almacenamiento o la red quedan pendientes.
+    timeout = setTimeout(() => fijar(null), 8_000);
     try {
       sb.auth.getSession()
         .then(({ data }) => fijar(data.session))
         .catch(() => fijar(null));
       const { data } = sb.auth.onAuthStateChange((_e, s) => fijar(s));
-      return () => { vivo = false; data.subscription.unsubscribe(); };
+      return () => {
+        vivo = false;
+        if (timeout) clearTimeout(timeout);
+        data.subscription.unsubscribe();
+      };
     } catch {
       fijar(null);
-      return () => { vivo = false; };
+      return () => {
+        vivo = false;
+        if (timeout) clearTimeout(timeout);
+      };
     }
   }, []);
   return sesion;
