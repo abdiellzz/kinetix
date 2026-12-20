@@ -18,6 +18,7 @@ describe('mapa muscular con rangos de progresión', () => {
     expect([...new Set(delSvg)].sort()).toEqual(MUSCULOS.map(m => m.id).sort());
     expect(AVATAR).toContain('window.GymAvatar');
     expect(AVATAR).toContain('setMuscles,');
+    expect(AVATAR).toContain('background-color:transparent !important');
     expect(AVATAR).toContain('data-level="strong"');
     expect(AVATAR).toContain('data-level="high"');
     expect(AVATAR).toContain("['rest', 'low', 'mid', 'strong', 'high'][level]");

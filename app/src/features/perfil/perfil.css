@@ -45,9 +45,9 @@
 .pf-nota { margin:0; color:var(--tenue); font-size:10px; line-height:1.5; text-align:center; }
 @media (min-width:720px) { .pf-lamina { min-width:0; }.pf-musculo { grid-template-columns:12px minmax(140px,1fr) minmax(100px,.7fr) 38px; } }
 @media (prefers-reduced-motion:reduce) { .pf-barra i { transition:none; } }
-.pf-lamina-panel { padding:0; border:0; overflow:visible; background:transparent; }
-.pf-lamina-scroll { margin:0; overflow:visible; border:0; background:transparent; }
-.pf-avatar-gym { display:block; width:100%; aspect-ratio:756 / 645; margin:0 auto; border:0; background:transparent; }
+.pf-lamina-panel { padding:0; border:0; overflow:visible; background:transparent !important; }
+.pf-lamina-scroll { margin:0; overflow:visible; border:0; background:transparent !important; }
+.pf-avatar-gym { display:block; width:100%; aspect-ratio:756 / 645; margin:0 auto; border:0; background-color:transparent !important; }
 .pf-herramientas { display:flex; flex-wrap:wrap; gap:8px; }
 .pf-herramientas a { padding:9px 12px; border:1px solid var(--linea); border-radius:999px; background:var(--sup); color:var(--tenue); font-size:12px; font-weight:600; }
 .pf-herramientas a:active { color:var(--azul); border-color:var(--azul); }
