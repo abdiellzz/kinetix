@@ -3,24 +3,9 @@ import { NavLink } from 'react-router';
 import { useHistorial, usePlan } from '../../datos/plan';
 import { Cargando, Fallo, Pantalla } from '../../shared/ui/ui';
 import { usePerfil } from '../social/api';
-import { actividadPorMusculo, colorPorRecencia, MUSCULOS } from './musculos';
-import LAMINA from './lamina-muscular.svg?raw';
+import AvatarGym from './AvatarGym';
+import { actividadPorMusculo, MUSCULOS, rangoMuscular } from './musculos';
 import './perfil.css';
-
-function crearLamina(datos: ReturnType<typeof actividadPorMusculo>, nombre: string): string {
-  const doc = new DOMParser().parseFromString(LAMINA, 'image/svg+xml');
-  const svg = doc.documentElement;
-  for (const m of MUSCULOS) {
-    const actividad = datos[m.id];
-    const heat = colorPorRecencia(actividad.ultima);
-    svg.querySelectorAll(`[data-zone="${m.id}"]`).forEach(zona => {
-      zona.setAttribute('data-heat', heat);
-      zona.setAttribute('fill', `url(#${heat === 'reciente' ? 'n3' : heat === 'activo' ? 'n2' : heat === 'antiguo' ? 'n1' : 'n0'})`);
-    });
-  }
-  svg.setAttribute('aria-label', `Mapa muscular de ${nombre}, vistas anterior y posterior; colores según recencia y series por grupo en los últimos 30 días.`);
-  return new XMLSerializer().serializeToString(svg);
-}
 
 export default function PerfilPage() {
   const plan = usePlan();
@@ -30,9 +15,11 @@ export default function PerfilPage() {
     historial.data?.porEjercicio ?? {},
     Object.fromEntries(Object.entries(plan.data?.plan.ejercicios ?? {}).map(([id, e]) => [id, e.nombre])),
   ), [historial.data, plan.data]);
+  const niveles = useMemo(() => Object.fromEntries(
+    MUSCULOS.map(m => [m.id, rangoMuscular(datos[m.id]?.puntaje30 ?? 0).nivel]),
+  ), [datos]);
   const nombre = perfil.data?.nombre || 'Atleta';
   const inicial = nombre.slice(0, 1).toUpperCase();
-  const lamina = useMemo(() => crearLamina(datos, nombre), [datos, nombre]);
 
   if (plan.error || historial.error) return <Pantalla titulo="Mi perfil"><Fallo error={plan.error ?? historial.error} /></Pantalla>;
   if (!plan.data || !historial.data) return <Pantalla titulo="Mi perfil"><Cargando /></Pantalla>;
@@ -51,7 +38,7 @@ export default function PerfilPage() {
       </div>
 
       <section className="pf-panel pf-lamina-panel">
-        <div className="pf-lamina-scroll"><div className="pf-lamina" dangerouslySetInnerHTML={{ __html: lamina }} /></div>
+        <div className="pf-lamina-scroll"><AvatarGym niveles={niveles} /></div>
       </section>
 
       <section className="pf-herramientas" aria-label="Más herramientas">

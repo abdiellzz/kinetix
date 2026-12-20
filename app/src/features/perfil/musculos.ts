@@ -1,71 +1,142 @@
 import type { Registro } from '../../dominio/progresion';
 
+// IDs iguales a data-muscle del avatar incluido en avatar-gym.html.
 export const MUSCULOS = [
+  { id: 'pecho', nombre: 'Pecho', anatomia: 'Pectorales', grupo: 'Torso' },
   { id: 'hombros', nombre: 'Hombros', anatomia: 'Deltoides', grupo: 'Torso' },
-  { id: 'pecho', nombre: 'Pecho', anatomia: 'Pectoral mayor', grupo: 'Torso' },
   { id: 'biceps', nombre: 'Bíceps', anatomia: 'Bíceps braquial', grupo: 'Brazos' },
-  { id: 'abdomen', nombre: 'Abdomen', anatomia: 'Recto abdominal y oblicuos', grupo: 'Torso' },
-  { id: 'antebrazos', nombre: 'Antebrazo', anatomia: 'Flexores y extensores', grupo: 'Brazos' },
-  { id: 'cuadriceps', nombre: 'Cuádriceps', anatomia: 'Cuádriceps femoral', grupo: 'Pierna' },
-  { id: 'trapecio', nombre: 'Trapecio', anatomia: 'Trapecio', grupo: 'Espalda' },
-  { id: 'espalda', nombre: 'Dorsal', anatomia: 'Dorsal ancho y redondo mayor', grupo: 'Espalda' },
   { id: 'triceps', nombre: 'Tríceps', anatomia: 'Tríceps braquial', grupo: 'Brazos' },
-  { id: 'gluteos', nombre: 'Glúteo', anatomia: 'Glúteo mayor', grupo: 'Pierna' },
-  { id: 'isquios', nombre: 'Femoral', anatomia: 'Isquiotibiales', grupo: 'Pierna' },
-  { id: 'pantorrillas', nombre: 'Gemelos', anatomia: 'Gastrocnemio', grupo: 'Pierna' },
+  { id: 'antebrazos', nombre: 'Antebrazos', anatomia: 'Flexores y extensores', grupo: 'Brazos' },
+  { id: 'abdominales', nombre: 'Abdominales', anatomia: 'Recto abdominal', grupo: 'Torso' },
+  { id: 'oblicuos', nombre: 'Oblicuos', anatomia: 'Oblicuos', grupo: 'Torso' },
+  { id: 'cuadriceps', nombre: 'Cuádriceps', anatomia: 'Cuádriceps femoral', grupo: 'Piernas' },
+  { id: 'aductores', nombre: 'Aductores', anatomia: 'Aductores de cadera', grupo: 'Piernas' },
+  { id: 'gemelos', nombre: 'Gemelos', anatomia: 'Gastrocnemio y sóleo', grupo: 'Piernas' },
+  { id: 'trapecios', nombre: 'Trapecios', anatomia: 'Trapecio', grupo: 'Espalda' },
+  { id: 'dorsales', nombre: 'Dorsales', anatomia: 'Dorsal ancho', grupo: 'Espalda' },
+  { id: 'lumbares', nombre: 'Lumbares', anatomia: 'Erectores espinales', grupo: 'Espalda' },
+  { id: 'gluteos', nombre: 'Glúteos', anatomia: 'Glúteo mayor', grupo: 'Piernas' },
+  { id: 'isquiotibiales', nombre: 'Isquiotibiales', anatomia: 'Isquiotibiales', grupo: 'Piernas' },
+  { id: 'tibiales', nombre: 'Tibiales', anatomia: 'Tibial anterior', grupo: 'Piernas' },
 ] as const;
 export type MusculoId = (typeof MUSCULOS)[number]['id'];
-export type ActividadMuscular = { series30: number; ultima: string | null };
 
-// El catálogo actual no guarda músculos: clasificación local por nombre; sirve también
-// como fallback hasta que cada ejercicio permita elegir sus grupos musculares.
-export function gruposDeEjercicio(nombre: string): MusculoId[] {
-  const n = nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  if (/sentadilla|prensa|extension.*cuadriceps|zancada|step.?up/.test(n)) return ['cuadriceps', 'gluteos'];
-  if (/curl femoral|peso muerto rumano|rumano|good morning|nordic/.test(n)) return ['isquios', 'gluteos'];
-  if (/pantorrilla|talon|gemelo|calf/.test(n)) return ['pantorrillas'];
-  if (/glute|hip thrust|patada/.test(n)) return ['gluteos'];
-  if (/press.*(banca|inclinado|declinado)|apertura|cruce|fly|fondos/.test(n)) return ['pecho', 'triceps'];
-  if (/press.*(hombro|militar|overhead)|elevacion lateral|pajaros|deltoide/.test(n)) return ['hombros', 'triceps'];
-  if (/remo|jalon|dominada|pull.?up/.test(n)) return ['espalda', 'biceps'];
-  if (/face.?pull|encogimiento|shrug|trapecio/.test(n)) return ['trapecio', 'espalda'];
-  if (/curl.*(muneca|wrist)|antebrazo|farmer.?walk/.test(n)) return ['antebrazos'];
-  if (/curl|biceps|martillo|predicador/.test(n)) return ['biceps'];
-  if (/extension.*triceps|triceps|push.?down|rompe.?craneos/.test(n)) return ['triceps'];
-  if (/abdominal|crunch|plancha|core/.test(n)) return ['abdomen'];
-  if (/peso muerto/.test(n)) return ['espalda', 'trapecio', 'isquios', 'gluteos'];
-  return [];
+export type AsociacionMuscular = {
+  principales: readonly MusculoId[];
+  secundarios: readonly MusculoId[];
+};
+const asociacion = (principales: MusculoId[], secundarios: MusculoId[] = []): AsociacionMuscular => ({ principales, secundarios });
+
+// Clasificación explícita de los ejercicios del catálogo; los grupos secundarios cuentan
+// como media serie para que el rango refleje el trabajo indirecto sin equipararlo al principal.
+export const MUSCULOS_POR_EJERCICIO: Record<string, AsociacionMuscular> = {
+  'press-banca': asociacion(['pecho'], ['hombros', 'triceps']),
+  'sentadilla-unilateral-barra': asociacion(['cuadriceps', 'gluteos'], ['aductores', 'abdominales']),
+  'peso-muerto-convencional': asociacion(['isquiotibiales', 'gluteos'], ['lumbares', 'trapecios', 'antebrazos']),
+  'remo-sentado-polea': asociacion(['dorsales'], ['biceps', 'trapecios']),
+  'jalon-al-pecho': asociacion(['dorsales'], ['biceps', 'trapecios']),
+  'dominada-supina': asociacion(['dorsales'], ['biceps', 'antebrazos']),
+  'elevacion-lateral-mancuernas': asociacion(['hombros'], ['trapecios']),
+  'elevacion-gemelos': asociacion(['gemelos']),
+  'flexion-triceps-cerrada': asociacion(['triceps'], ['pecho', 'hombros']),
+  'press-banca-mancuernas': asociacion(['pecho'], ['hombros', 'triceps']),
+  'press-arnold': asociacion(['hombros'], ['triceps']),
+  'cruce-poleas': asociacion(['pecho'], ['hombros']),
+  'curl-biceps-barra': asociacion(['biceps'], ['antebrazos']),
+  'curl-martillo-cruzado': asociacion(['biceps'], ['antebrazos']),
+  'elevacion-frontal-barra': asociacion(['hombros']),
+  'apertura-posterior-banda': asociacion(['hombros'], ['trapecios', 'dorsales']),
+  'crunch-abdominal': asociacion(['abdominales'], ['oblicuos']),
+  'extension-lumbar': asociacion(['lumbares'], ['gluteos', 'isquiotibiales']),
+  'prensa-piernas': asociacion(['cuadriceps', 'gluteos'], ['aductores']),
+  zancadas: asociacion(['cuadriceps', 'gluteos'], ['aductores', 'isquiotibiales']),
+  'extension-triceps-polea': asociacion(['triceps']),
+  'extension-triceps-declinado': asociacion(['triceps']),
+  'crunch-invertido': asociacion(['abdominales'], ['oblicuos']),
+};
+
+const normalizar = (texto: string) => texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+
+// Los ejercicios creados por el usuario se clasifican por su nombre; si no hay una
+// coincidencia fiable, no se inventa carga muscular y sus zonas permanecen sin entrenar.
+export function asociacionPorNombre(nombre: string): AsociacionMuscular {
+  const n = normalizar(nombre);
+  if (/peso muerto rumano|curl femoral|extension de isquios|nordic|good morning/.test(n)) return asociacion(['isquiotibiales'], ['gluteos', 'lumbares']);
+  if (/peso muerto|deadlift/.test(n)) return asociacion(['isquiotibiales', 'gluteos'], ['lumbares', 'trapecios', 'antebrazos']);
+  if (/sentadilla|prensa|zancada|lunge|step.?up/.test(n)) return asociacion(['cuadriceps', 'gluteos'], ['aductores', 'isquiotibiales', 'abdominales']);
+  if (/tibial|tibialis/.test(n)) return asociacion(['tibiales']);
+  if (/gemelo|pantorrilla|calf|elevacion de talones/.test(n)) return asociacion(['gemelos']);
+  if (/aductor/.test(n)) return asociacion(['aductores']);
+  if (/abductor|hip thrust|puente de gluteo|patada de gluteo/.test(n)) return asociacion(['gluteos'], ['isquiotibiales']);
+  if (/crunch|abdominal|plancha|core/.test(n)) return asociacion(['abdominales'], ['oblicuos']);
+  if (/oblicuo|wood.?chop|pallof/.test(n)) return asociacion(['oblicuos'], ['abdominales']);
+  if (/curl|biceps|martillo|predicador/.test(n)) return asociacion(['biceps'], ['antebrazos']);
+  if (/extension de triceps|triceps|push.?down|rompe.?craneos|skull.?crusher/.test(n)) return asociacion(['triceps']);
+  if (/press arnold|press militar|press de hombro|shoulder press/.test(n)) return asociacion(['hombros'], ['triceps', 'trapecios']);
+  if (/elevacion lateral|elevacion frontal|apertura posterior|pajaro|rear delt|face.?pull|deltoide/.test(n)) return asociacion(['hombros'], ['trapecios']);
+  if (/press de banca|press banca|press inclinado|press declinado|apertura|cruce de poleas|fly|fondos/.test(n)) return asociacion(['pecho'], ['hombros', 'triceps']);
+  if (/remo|jalon|dominada|pull.?up|face.?pull/.test(n)) return asociacion(['dorsales'], ['biceps', 'trapecios', 'antebrazos']);
+  if (/encogimiento|shrug|trapecio/.test(n)) return asociacion(['trapecios'], ['dorsales']);
+  if (/extension lumbar|hiperextension|back extension/.test(n)) return asociacion(['lumbares'], ['gluteos', 'isquiotibiales']);
+  if (/antebrazo|wrist|farmer.?walk/.test(n)) return asociacion(['antebrazos']);
+  return asociacion([]);
 }
 
-export function actividadPorMusculo(historial: Record<string, Registro[]>, nombres: Record<string, string>, hoy = new Date()): Record<MusculoId, ActividadMuscular> {
-  const salida = Object.fromEntries(MUSCULOS.map(m => [m.id, { series30: 0, ultima: null }])) as Record<MusculoId, ActividadMuscular>;
+export function asociacionDeEjercicio(id: string, nombre: string): AsociacionMuscular {
+  return MUSCULOS_POR_EJERCICIO[id] ?? asociacionPorNombre(nombre);
+}
+
+// Compatibilidad para llamadas que solo necesitan la lista de zonas implicadas.
+export function gruposDeEjercicio(nombre: string): MusculoId[] {
+  const grupos = asociacionPorNombre(nombre);
+  return [...grupos.principales, ...grupos.secundarios];
+}
+
+export type ActividadMuscular = {
+  series30: number;
+  seriesSecundarias30: number;
+  puntaje30: number;
+  ultima: string | null;
+};
+
+export function actividadPorMusculo(
+  historial: Record<string, Registro[]>,
+  nombres: Record<string, string>,
+  hoy = new Date(),
+): Record<MusculoId, ActividadMuscular> {
+  const salida = Object.fromEntries(MUSCULOS.map(m => [m.id, { series30: 0, seriesSecundarias30: 0, puntaje30: 0, ultima: null }])) as Record<MusculoId, ActividadMuscular>;
+  const hoyIso = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
   const limite = new Date(hoy);
   limite.setDate(limite.getDate() - 30);
+  const desdeIso = `${limite.getFullYear()}-${String(limite.getMonth() + 1).padStart(2, '0')}-${String(limite.getDate()).padStart(2, '0')}`;
+
   for (const [id, registros] of Object.entries(historial)) {
-    const grupos = gruposDeEjercicio(nombres[id] ?? id);
-    for (const r of registros) {
-      for (const grupo of grupos) {
+    const grupos = asociacionDeEjercicio(id, nombres[id] ?? id);
+    for (const registro of registros) {
+      if (!registro.sets.length) continue;
+      for (const grupo of [...grupos.principales, ...grupos.secundarios]) {
         const item = salida[grupo];
-        if (!item.ultima || r.fecha > item.ultima) item.ultima = r.fecha;
-        if (new Date(`${r.fecha}T12:00:00`) >= limite) item.series30 += r.sets.length;
+        if (!item.ultima || registro.fecha > item.ultima) item.ultima = registro.fecha;
+        if (registro.fecha < desdeIso || registro.fecha > hoyIso) continue;
+        const series = registro.sets.length;
+        if (grupos.principales.includes(grupo)) {
+          item.series30 += series;
+          item.puntaje30 += series;
+        } else {
+          item.seriesSecundarias30 += series;
+          item.puntaje30 += series * 0.5;
+        }
       }
     }
   }
   return salida;
 }
 
+// Los umbrales son los rangos de volumen ya usados por el perfil.
 export function rangoMuscular(series30: number): { nivel: number; nombre: string; detalle: string } {
   if (series30 === 0) return { nivel: 0, nombre: 'Sin datos', detalle: 'Aún sin series registradas' };
-  if (series30 < 8) return { nivel: 1, nombre: 'Base', detalle: '1–7 series · últimos 30 días' };
-  if (series30 < 16) return { nivel: 2, nombre: 'Constante', detalle: '8–15 series · últimos 30 días' };
-  if (series30 < 28) return { nivel: 3, nombre: 'Fuerte', detalle: '16–27 series · últimos 30 días' };
-  return { nivel: 4, nombre: 'Énfasis', detalle: '28+ series · últimos 30 días' };
-}
-
-export function colorPorRecencia(ultima: string | null, hoy = new Date()): string {
-  if (!ultima) return 'sin-datos';
-  const dias = Math.floor((hoy.getTime() - new Date(`${ultima}T12:00:00`).getTime()) / 86_400_000);
-  if (dias <= 7) return 'reciente';
-  if (dias <= 30) return 'activo';
-  return 'antiguo';
+  if (series30 < 8) return { nivel: 1, nombre: 'Base', detalle: '1–7 series equivalentes · últimos 30 días' };
+  if (series30 < 16) return { nivel: 2, nombre: 'Constante', detalle: '8–15 series equivalentes · últimos 30 días' };
+  if (series30 < 28) return { nivel: 3, nombre: 'Fuerte', detalle: '16–27 series equivalentes · últimos 30 días' };
+  return { nivel: 4, nombre: 'Énfasis', detalle: '28+ series equivalentes · últimos 30 días' };
 }

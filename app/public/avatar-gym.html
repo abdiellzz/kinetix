@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avatar muscular</title>
+<style>
+#gym-avatar {
+ --gym-rest:#383838;
+ --gym-low:#20af73;
+ --gym-mid:#e9b63d;
+ --gym-strong:#e98435;
+ --gym-high:#e54749;
+ display:block;
+ width:100%;
+ height:auto;
+ margin:0;
+ background:transparent;
+}
+#gym-avatar .body-base{fill:#171717;stroke:#606060;stroke-width:1.6;stroke-linejoin:round}
+#gym-avatar .muscle{fill:var(--gym-rest);stroke:#0f0f0f;stroke-width:1.6;stroke-linejoin:round}
+#gym-avatar .muscle[data-level="low"]{fill:var(--gym-low)}
+#gym-avatar .muscle[data-level="mid"]{fill:var(--gym-mid)}
+#gym-avatar .muscle[data-level="strong"]{fill:var(--gym-strong)}
+#gym-avatar .muscle[data-level="high"]{fill:var(--gym-high)}
+#gym-avatar .seam{fill:none;stroke:#424242;stroke-width:1.4;stroke-linecap:round;pointer-events:none}
+</style>
+</head>
+<body style="margin:0;background:transparent">
+<svg id="gym-avatar" xmlns="http://www.w3.org/2000/svg" viewBox="12 10 756 645" role="img" aria-label="Mapa muscular, vista frontal y posterior">
+<g data-view="front" aria-label="Frente">
+<g>
+<path d="M111 164 Q91 166 84 191 L77 230 Q72 249 77 264 Q64 278 59 300 L48 343 L39 354 Q32 366 26 375 Q23 382 29 385 L38 377 L36 399 Q35 407 44 408 L53 406 Q58 409 64 404 L72 391 Q75 382 72 368 L69 354 L82 322 Q98 294 100 271 Q111 256 115 238 L128 207 Z" class="body-base" fill="#171717" stroke="#606060" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M151 333 Q134 343 131 369 Q124 405 133 435 L144 476 Q143 491 139 509 Q130 541 140 569 L148 599 L146 614 Q144 622 124 632 Q115 638 122 645 Q132 650 155 644 L177 637 Q183 635 182 624 L177 603 L181 560 Q191 526 179 502 L178 476 L185 443 Q197 408 193 371 L200 357 Z" class="body-base" fill="#171717" stroke="#606060" stroke-width="1.6" stroke-linejoin="round"/>
+</g>
+<g transform="translate(400 0) scale(-1 1)">
+<path d="M111 164 Q91 166 84 191 L77 230 Q72 249 77 264 Q64 278 59 300 L48 343 L39 354 Q32 366 26 375 Q23 382 29 385 L38 377 L36 399 Q35 407 44 408 L53 406 Q58 409 64 404 L72 391 Q75 382 72 368 L69 354 L82 322 Q98 294 100 271 Q111 256 115 238 L128 207 Z" class="body-base" fill="#171717" stroke="#606060" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M151 333 Q134 343 131 369 Q124 405 133 435 L144 476 Q143 491 139 509 Q130 541 140 569 L148 599 L146 614 Q144 622 124 632 Q115 638 122 645 Q132 650 155 644 L177 637 Q183 635 182 624 L177 603 L181 560 Q191 526 179 502 L178 476 L185 443 Q197 408 193 371 L200 357 Z" class="body-base" fill="#171717" stroke="#606060" stroke-width="1.6" stroke-linejoin="round"/>
+</g>
+<path d="M182 106 L178 124 Q160 135 137 138 Q113 140 101 157 Q87 176 96 202 L119 220 Q126 244 139 264 L149 290 Q153 311 144 333 Q139 350 146 372 L176 390 L200 374 L224 390 L254 372 Q261 350 256 333 Q247 311 251 290 L261 264 Q274 244 281 220 L304 202 Q313 176 299 157 Q287 140 263 138 Q240 135 222 124 L218 106 Z" class="body-base" fill="#171717" stroke="#606060" stroke-width="1.6" stroke-linejoin="round"/>
+<g>
+<path d="M141 147 Q122 145 108 157 Q95 169 96 189 Q99 202 113 208 Q117 184 142 177 Q150 165 141 147 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="hombros" aria-label="Hombros" data-level="rest"/>
+<path d="M146 151 Q168 143 188 154 Q197 161 197 179 L197 198 Q176 203 157 195 L119 185 Q127 164 146 151 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="pecho" aria-label="Pecho" data-level="rest"/>
+<path d="M120 190 Q145 192 165 200 Q181 206 196 203 L195 219 Q185 215 175 220 L157 229 Q138 217 120 190 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="pecho" aria-label="Pecho" data-level="rest"/>
+<path d="M112 211 Q105 201 98 208 Q89 218 86 234 Q81 257 91 266 Q102 261 109 245 Q117 228 112 211 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="biceps" aria-label="Bíceps" data-level="rest"/>
+<path d="M88 202 Q79 214 78 237 Q76 251 80 260 L86 258 Q83 244 88 230 L96 208 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="triceps" aria-label="Tríceps" data-level="rest"/>
+<path d="M80 269 Q90 274 97 270 Q96 288 85 308 L67 343 L58 342 Q59 319 68 295 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="antebrazos" aria-label="Antebrazos" data-level="rest"/>
+<path d="M77 269 Q64 280 60 300 L51 343 L56 344 L68 312 Q77 289 77 269 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="antebrazos" aria-label="Antebrazos" data-level="rest"/>
+<path d="M122 205 Q132 221 154 233 Q157 249 167 261 L164 281 L168 311 Q155 303 148 286 L137 260 Q128 238 122 205 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="oblicuos" aria-label="Oblicuos" data-level="rest"/>
+<path d="M173 221 Q184 215 196 222 L196 241 Q182 244 169 237 Q167 228 173 221 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="abdominales" aria-label="Abdominales" data-level="rest"/>
+<path d="M169 242 Q180 247 196 245 L196 264 Q182 268 170 259 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="abdominales" aria-label="Abdominales" data-level="rest"/>
+<path d="M171 264 Q182 272 196 268 L196 286 Q182 290 173 281 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="abdominales" aria-label="Abdominales" data-level="rest"/>
+<path d="M173 286 Q183 294 196 291 L196 322 L190 337 Q178 321 173 286 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="abdominales" aria-label="Abdominales" data-level="rest"/>
+<path d="M151 343 Q137 354 134 381 Q130 414 139 442 L151 471 Q158 455 157 438 L151 408 Q145 376 151 343 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="cuadriceps" aria-label="Cuádriceps" data-level="rest"/>
+<path d="M157 348 Q174 361 173 388 Q174 422 165 443 L159 457 Q151 437 154 416 Q149 386 157 348 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="cuadriceps" aria-label="Cuádriceps" data-level="rest"/>
+<path d="M178 383 Q187 394 181 427 Q180 446 171 465 Q164 473 159 469 Q160 457 167 442 Q176 418 178 383 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="cuadriceps" aria-label="Cuádriceps" data-level="rest"/>
+<path d="M171 348 Q184 351 192 364 Q193 394 183 417 L178 402 Q180 382 171 348 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="aductores" aria-label="Aductores" data-level="rest"/>
+<path d="M142 497 Q131 521 139 548 L150 578 L151 548 Q146 531 148 507 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="gemelos" aria-label="Gemelos" data-level="rest"/>
+<path d="M153 496 Q163 499 165 515 L161 553 L159 597 L153 606 L151 577 Q156 551 150 532 Q147 515 153 496 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="tibiales" aria-label="Tibiales" data-level="rest"/>
+<path d="M171 499 Q182 515 179 540 Q173 564 165 589 L166 553 L169 525 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="gemelos" aria-label="Gemelos" data-level="rest"/>
+<path d="M143 478 Q155 487 167 477 M50 353 L64 357 M150 607 Q162 611 177 604" class="seam" stroke="#424242" fill="none" stroke-width="1.4" stroke-linecap="round"/>
+</g>
+<g transform="translate(400 0) scale(-1 1)">
+<path d="M141 147 Q122 145 108 157 Q95 169 96 189 Q99 202 113 208 Q117 184 142 177 Q150 165 141 147 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="hombros" aria-label="Hombros" data-level="rest"/>
+<path d="M146 151 Q168 143 188 154 Q197 161 197 179 L197 198 Q176 203 157 195 L119 185 Q127 164 146 151 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="pecho" aria-label="Pecho" data-level="rest"/>
+<path d="M120 190 Q145 192 165 200 Q181 206 196 203 L195 219 Q185 215 175 220 L157 229 Q138 217 120 190 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="pecho" aria-label="Pecho" data-level="rest"/>
+<path d="M112 211 Q105 201 98 208 Q89 218 86 234 Q81 257 91 266 Q102 261 109 245 Q117 228 112 211 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="biceps" aria-label="Bíceps" data-level="rest"/>
+<path d="M88 202 Q79 214 78 237 Q76 251 80 260 L86 258 Q83 244 88 230 L96 208 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="triceps" aria-label="Tríceps" data-level="rest"/>
+<path d="M80 269 Q90 274 97 270 Q96 288 85 308 L67 343 L58 342 Q59 319 68 295 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="antebrazos" aria-label="Antebrazos" data-level="rest"/>
+<path d="M77 269 Q64 280 60 300 L51 343 L56 344 L68 312 Q77 289 77 269 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="antebrazos" aria-label="Antebrazos" data-level="rest"/>
+<path d="M122 205 Q132 221 154 233 Q157 249 167 261 L164 281 L168 311 Q155 303 148 286 L137 260 Q128 238 122 205 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="oblicuos" aria-label="Oblicuos" data-level="rest"/>
+<path d="M173 221 Q184 215 196 222 L196 241 Q182 244 169 237 Q167 228 173 221 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="abdominales" aria-label="Abdominales" data-level="rest"/>
+<path d="M169 242 Q180 247 196 245 L196 264 Q182 268 170 259 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="abdominales" aria-label="Abdominales" data-level="rest"/>
+<path d="M171 264 Q182 272 196 268 L196 286 Q182 290 173 281 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="abdominales" aria-label="Abdominales" data-level="rest"/>
+<path d="M173 286 Q183 294 196 291 L196 322 L190 337 Q178 321 173 286 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="abdominales" aria-label="Abdominales" data-level="rest"/>
+<path d="M151 343 Q137 354 134 381 Q130 414 139 442 L151 471 Q158 455 157 438 L151 408 Q145 376 151 343 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="cuadriceps" aria-label="Cuádriceps" data-level="rest"/>
+<path d="M157 348 Q174 361 173 388 Q174 422 165 443 L159 457 Q151 437 154 416 Q149 386 157 348 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="cuadriceps" aria-label="Cuádriceps" data-level="rest"/>
+<path d="M178 383 Q187 394 181 427 Q180 446 171 465 Q164 473 159 469 Q160 457 167 442 Q176 418 178 383 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="cuadriceps" aria-label="Cuádriceps" data-level="rest"/>
+<path d="M171 348 Q184 351 192 364 Q193 394 183 417 L178 402 Q180 382 171 348 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="aductores" aria-label="Aductores" data-level="rest"/>
+<path d="M142 497 Q131 521 139 548 L150 578 L151 548 Q146 531 148 507 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="gemelos" aria-label="Gemelos" data-level="rest"/>
+<path d="M153 496 Q163 499 165 515 L161 553 L159 597 L153 606 L151 577 Q156 551 150 532 Q147 515 153 496 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="tibiales" aria-label="Tibiales" data-level="rest"/>
+<path d="M171 499 Q182 515 179 540 Q173 564 165 589 L166 553 L169 525 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="gemelos" aria-label="Gemelos" data-level="rest"/>
+<path d="M143 478 Q155 487 167 477 M50 353 L64 357 M150 607 Q162 611 177 604" class="seam" stroke="#424242" fill="none" stroke-width="1.4" stroke-linecap="round"/>
+</g>
+<path d="M175 102 Q179 116 176 127 L168 133 L183 142 L200 149 L217 142 L232 133 L224 127 Q221 116 225 102 Z" class="body-base" fill="#171717" stroke="#606060" stroke-width="1.6" stroke-linejoin="round"/>
+<g>
+<path d="M172 70 Q161 66 163 80 Q164 90 174 93" fill="#202020" stroke="#626262" stroke-width="1.4"/>
+</g>
+<g transform="translate(400 0) scale(-1 1)">
+<path d="M172 70 Q161 66 163 80 Q164 90 174 93" fill="#202020" stroke="#626262" stroke-width="1.4"/>
+</g>
+<path d="M170 55 Q171 31 200 28 Q229 29 232 56 L230 84 Q227 102 212 115 L201 121 L188 115 Q173 102 170 84 Z" fill="#242424" stroke="#626262" stroke-width="1.6"/>
+<path d="M170 83 L166 62 Q161 47 170 35 L176 28 L176 22 L186 26 L196 18 L201 24 L214 18 L215 25 L233 24 L239 33 L235 49 Q231 56 226 62 L226 49 Q215 52 205 45 Q194 56 179 58 L174 65 L174 80 Z" fill="#090909" stroke="#666" stroke-width="1.5"/>
+<path d="M178 40 Q188 31 199 30 M189 43 Q207 30 224 34 M202 43 Q217 37 232 39" fill="none" stroke="#414141" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M169 58 L175 62 M169 64 L174 68 M170 70 L174 73" fill="none" stroke="#676767" stroke-width="1.25" stroke-linecap="round"/>
+<path d="M181 73 L189 70 L195 73 M205 73 L213 70 L221 72" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+<path d="M181 78 L188 76 L195 78 L188 80 Z M205 78 L212 76 L220 77 L213 80 Z" fill="#b3b3b3"/>
+<path d="M188 76 L188 80 M213 76 L213 80" stroke="#171717" stroke-width="2.3"/>
+<path d="M200 77 L197 90 L201 92 L204 90 M193 103 L200 102 L207 103" fill="none" stroke="#101010" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M178 92 L185 99 M221 91 L215 99" fill="none" stroke="#464646" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M218 70 L221 65" fill="none" stroke="#686868" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<g data-view="back" transform="translate(380 0)" aria-label="Espalda">
+<g>
+<path d="M111 164 Q91 166 84 191 L77 230 Q72 249 77 264 Q64 278 59 300 L48 343 L39 354 Q32 366 26 375 Q23 382 29 385 L38 377 L36 399 Q35 407 44 408 L53 406 Q58 409 64 404 L72 391 Q75 382 72 368 L69 354 L82 322 Q98 294 100 271 Q111 256 115 238 L128 207 Z" class="body-base" fill="#171717" stroke="#606060" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M151 333 Q134 343 131 369 Q124 405 133 435 L144 476 Q143 491 139 509 Q130 541 140 569 L148 599 L146 614 Q144 622 124 632 Q115 638 122 645 Q132 650 155 644 L177 637 Q183 635 182 624 L177 603 L181 560 Q191 526 179 502 L178 476 L185 443 Q197 408 193 371 L200 357 Z" class="body-base" fill="#171717" stroke="#606060" stroke-width="1.6" stroke-linejoin="round"/>
+</g>
+<g transform="translate(400 0) scale(-1 1)">
+<path d="M111 164 Q91 166 84 191 L77 230 Q72 249 77 264 Q64 278 59 300 L48 343 L39 354 Q32 366 26 375 Q23 382 29 385 L38 377 L36 399 Q35 407 44 408 L53 406 Q58 409 64 404 L72 391 Q75 382 72 368 L69 354 L82 322 Q98 294 100 271 Q111 256 115 238 L128 207 Z" class="body-base" fill="#171717" stroke="#606060" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M151 333 Q134 343 131 369 Q124 405 133 435 L144 476 Q143 491 139 509 Q130 541 140 569 L148 599 L146 614 Q144 622 124 632 Q115 638 122 645 Q132 650 155 644 L177 637 Q183 635 182 624 L177 603 L181 560 Q191 526 179 502 L178 476 L185 443 Q197 408 193 371 L200 357 Z" class="body-base" fill="#171717" stroke="#606060" stroke-width="1.6" stroke-linejoin="round"/>
+</g>
+<path d="M182 106 L178 124 Q160 135 137 138 Q113 140 101 157 Q87 176 96 202 L119 220 Q126 244 139 264 L149 290 Q153 311 144 333 Q139 350 146 372 L176 390 L200 374 L224 390 L254 372 Q261 350 256 333 Q247 311 251 290 L261 264 Q274 244 281 220 L304 202 Q313 176 299 157 Q287 140 263 138 Q240 135 222 124 L218 106 Z" class="body-base" fill="#171717" stroke="#606060" stroke-width="1.6" stroke-linejoin="round"/>
+<g>
+<path d="M181 125 L197 116 L197 186 Q185 181 171 171 L146 146 Q166 140 181 125 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="trapecios" aria-label="Trapecios" data-level="rest"/>
+<path d="M167 176 Q181 180 197 190 L197 239 Q184 231 173 216 L153 190 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="trapecios" aria-label="Trapecios" data-level="rest"/>
+<path d="M143 146 Q122 143 106 162 Q96 175 96 194 L111 209 Q125 197 146 185 L153 168 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="hombros" aria-label="Hombros" data-level="rest"/>
+<path d="M98 206 Q113 208 114 226 Q112 248 100 263 L92 267 Q92 248 95 232 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="triceps" aria-label="Tríceps" data-level="rest"/>
+<path d="M94 204 Q85 209 81 231 Q76 251 83 262 L89 259 L91 232 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="triceps" aria-label="Tríceps" data-level="rest"/>
+<path d="M80 268 Q86 274 97 269 Q93 294 82 313 L67 344 L58 343 Q67 320 69 302 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="antebrazos" aria-label="Antebrazos" data-level="rest"/>
+<path d="M77 270 Q65 285 60 300 L51 343 L56 344 Q61 322 71 300 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="antebrazos" aria-label="Antebrazos" data-level="rest"/>
+<path d="M119 193 Q134 184 150 190 Q161 212 181 232 L185 253 Q172 273 170 295 L150 279 Q137 258 119 193 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="dorsales" aria-label="Dorsales" data-level="rest"/>
+<path d="M188 244 L197 242 L197 319 Q190 328 178 333 L173 308 Q174 280 188 244 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="lumbares" aria-label="Lumbares" data-level="rest"/>
+<path d="M147 272 Q157 285 169 296 L171 322 L159 334 Q149 315 147 272 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="oblicuos" aria-label="Oblicuos" data-level="rest"/>
+<path d="M152 326 Q172 316 195 333 L195 367 Q188 383 169 380 Q147 376 144 359 Q143 339 152 326 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="gluteos" aria-label="Glúteos" data-level="rest"/>
+<path d="M145 382 Q155 389 165 387 Q168 411 162 438 L150 470 Q141 455 137 432 Q133 403 145 382 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="isquiotibiales" aria-label="Isquiotibiales" data-level="rest"/>
+<path d="M170 388 Q182 385 190 377 Q194 409 183 440 L171 471 Q164 460 165 446 Q172 417 170 388 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="isquiotibiales" aria-label="Isquiotibiales" data-level="rest"/>
+<path d="M145 493 Q157 498 158 516 Q154 547 151 573 Q134 550 138 521 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="gemelos" aria-label="Gemelos" data-level="rest"/>
+<path d="M164 495 Q177 498 181 521 Q181 545 168 574 Q160 557 160 529 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="gemelos" aria-label="Gemelos" data-level="rest"/>
+<path d="M151 574 L156 607 L164 608 L169 575 M143 478 Q157 486 173 477 M50 353 L64 357" class="seam" stroke="#424242" fill="none" stroke-width="1.4" stroke-linecap="round"/>
+</g>
+<g transform="translate(400 0) scale(-1 1)">
+<path d="M181 125 L197 116 L197 186 Q185 181 171 171 L146 146 Q166 140 181 125 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="trapecios" aria-label="Trapecios" data-level="rest"/>
+<path d="M167 176 Q181 180 197 190 L197 239 Q184 231 173 216 L153 190 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="trapecios" aria-label="Trapecios" data-level="rest"/>
+<path d="M143 146 Q122 143 106 162 Q96 175 96 194 L111 209 Q125 197 146 185 L153 168 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="hombros" aria-label="Hombros" data-level="rest"/>
+<path d="M98 206 Q113 208 114 226 Q112 248 100 263 L92 267 Q92 248 95 232 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="triceps" aria-label="Tríceps" data-level="rest"/>
+<path d="M94 204 Q85 209 81 231 Q76 251 83 262 L89 259 L91 232 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="triceps" aria-label="Tríceps" data-level="rest"/>
+<path d="M80 268 Q86 274 97 269 Q93 294 82 313 L67 344 L58 343 Q67 320 69 302 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="antebrazos" aria-label="Antebrazos" data-level="rest"/>
+<path d="M77 270 Q65 285 60 300 L51 343 L56 344 Q61 322 71 300 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="antebrazos" aria-label="Antebrazos" data-level="rest"/>
+<path d="M119 193 Q134 184 150 190 Q161 212 181 232 L185 253 Q172 273 170 295 L150 279 Q137 258 119 193 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="dorsales" aria-label="Dorsales" data-level="rest"/>
+<path d="M188 244 L197 242 L197 319 Q190 328 178 333 L173 308 Q174 280 188 244 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="lumbares" aria-label="Lumbares" data-level="rest"/>
+<path d="M147 272 Q157 285 169 296 L171 322 L159 334 Q149 315 147 272 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="oblicuos" aria-label="Oblicuos" data-level="rest"/>
+<path d="M152 326 Q172 316 195 333 L195 367 Q188 383 169 380 Q147 376 144 359 Q143 339 152 326 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="gluteos" aria-label="Glúteos" data-level="rest"/>
+<path d="M145 382 Q155 389 165 387 Q168 411 162 438 L150 470 Q141 455 137 432 Q133 403 145 382 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="isquiotibiales" aria-label="Isquiotibiales" data-level="rest"/>
+<path d="M170 388 Q182 385 190 377 Q194 409 183 440 L171 471 Q164 460 165 446 Q172 417 170 388 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="isquiotibiales" aria-label="Isquiotibiales" data-level="rest"/>
+<path d="M145 493 Q157 498 158 516 Q154 547 151 573 Q134 550 138 521 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="gemelos" aria-label="Gemelos" data-level="rest"/>
+<path d="M164 495 Q177 498 181 521 Q181 545 168 574 Q160 557 160 529 Z" class="muscle" fill="#383838" stroke="#0f0f0f" stroke-width="1.6" stroke-linejoin="round" data-muscle="gemelos" aria-label="Gemelos" data-level="rest"/>
+<path d="M151 574 L156 607 L164 608 L169 575 M143 478 Q157 486 173 477 M50 353 L64 357" class="seam" stroke="#424242" fill="none" stroke-width="1.4" stroke-linecap="round"/>
+</g>
+<path d="M175 102 Q179 116 176 127 L168 133 L183 142 L200 149 L217 142 L232 133 L224 127 Q221 116 225 102 Z" class="body-base" fill="#171717" stroke="#606060" stroke-width="1.6" stroke-linejoin="round"/>
+<g>
+<path d="M172 70 Q161 66 163 80 Q164 90 174 93" fill="#202020" stroke="#626262" stroke-width="1.4"/>
+</g>
+<g transform="translate(400 0) scale(-1 1)">
+<path d="M172 70 Q161 66 163 80 Q164 90 174 93" fill="#202020" stroke="#626262" stroke-width="1.4"/>
+</g>
+<path d="M170 55 Q171 31 200 28 Q229 29 232 56 L230 84 Q227 102 212 115 L201 121 L188 115 Q173 102 170 84 Z" fill="#242424" stroke="#626262" stroke-width="1.6"/>
+<path d="M170 83 L166 62 Q164 43 178 30 Q190 19 212 22 Q231 24 237 40 L235 65 L230 85 L221 96 L211 91 L200 99 L189 92 L179 95 Z" fill="#0a0a0a" stroke="#626262" stroke-width="1.4"/>
+<path d="M177 44 Q189 31 212 30 M178 53 Q200 40 227 41 M180 63 Q204 48 229 50" fill="none" stroke="#404040" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+</svg>
+<script>
+(() => {
+ 'use strict';
+ const root = document.getElementById('gym-avatar');
+ const labels = {
+  pecho: 'Pecho', hombros: 'Hombros', biceps: 'Bíceps', triceps: 'Tríceps',
+  antebrazos: 'Antebrazos', abdominales: 'Abdominales', oblicuos: 'Oblicuos',
+  cuadriceps: 'Cuádriceps', aductores: 'Aductores', gemelos: 'Gemelos',
+  trapecios: 'Trapecios', dorsales: 'Dorsales', lumbares: 'Lumbares',
+  gluteos: 'Glúteos', isquiotibiales: 'Isquiotibiales', tibiales: 'Tibiales'
+ };
+ const muscles = Array.from(root.querySelectorAll('[data-muscle]'));
+ const state = Object.fromEntries(Object.keys(labels).map(id => [id, 0]));
+ const ranks = ['Sin entrenar', 'Base', 'Constante', 'Fuerte', 'Énfasis'];
+ const palette = level => ['rest', 'low', 'mid', 'strong', 'high'][level];
+ function setMuscles(values, { replace = true } = {}) {
+  if (replace) Object.keys(state).forEach(id => { state[id] = 0; });
+  for (const [id, value] of Object.entries(values || {})) {
+   if (Object.hasOwn(state, id) && typeof value === 'number' && Number.isFinite(value)) {
+    state[id] = Math.max(0, Math.min(4, Math.round(value)));
+   }
+  }
+  muscles.forEach(el => {
+   const id = el.dataset.muscle;
+   const level = state[id];
+   el.dataset.level = palette(level);
+   el.setAttribute('aria-label', `${labels[id]}: ${ranks[level]}`);
+  });
+  root.dispatchEvent(new CustomEvent('gymavatar:change', { bubbles: true, detail: { ...state } }));
+  return { ...state };
+ }
+ window.GymAvatar = {
+  setMuscles,
+  getState: () => ({ ...state }),
+  reset: () => setMuscles({}, { replace: true }),
+  muscles: { ...labels }
+ };
+})();
+</script>
+</body>
+</html>
