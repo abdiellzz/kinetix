@@ -1,6 +1,6 @@
 import type { Registro } from '../../dominio/progresion';
 
-// IDs iguales a data-muscle del avatar incluido en avatar-gym.html.
+// IDs iguales a los de los trazos del avatar en figura.ts.
 export const MUSCULOS = [
   { id: 'pecho', nombre: 'Pecho', anatomia: 'Pectorales', grupo: 'Torso' },
   { id: 'hombros', nombre: 'Hombros', anatomia: 'Deltoides', grupo: 'Torso' },
@@ -139,4 +139,45 @@ export function rangoMuscular(series30: number): { nivel: number; nombre: string
   if (series30 < 16) return { nivel: 2, nombre: 'Constante', detalle: '8–15 series equivalentes · últimos 30 días' };
   if (series30 < 28) return { nivel: 3, nombre: 'Fuerte', detalle: '16–27 series equivalentes · últimos 30 días' };
   return { nivel: 4, nombre: 'Énfasis', detalle: '28+ series equivalentes · últimos 30 días' };
+}
+
+const aIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export type ActividadEjercicio = { series30: number; ultima: string | null };
+
+// Series de cada ejercicio en la misma ventana de 30 días que usa el mapa.
+export function actividadPorEjercicio(historial: Record<string, Registro[]>, hoy = new Date()): Record<string, ActividadEjercicio> {
+  const hoyIso = aIso(hoy);
+  const limite = new Date(hoy);
+  limite.setDate(limite.getDate() - 30);
+  const desdeIso = aIso(limite);
+  const salida: Record<string, ActividadEjercicio> = {};
+  for (const [id, registros] of Object.entries(historial)) {
+    const item: ActividadEjercicio = { series30: 0, ultima: null };
+    for (const registro of registros) {
+      if (!registro.sets.length) continue;
+      if (!item.ultima || registro.fecha > item.ultima) item.ultima = registro.fecha;
+      if (registro.fecha >= desdeIso && registro.fecha <= hoyIso) item.series30 += registro.sets.length;
+    }
+    salida[id] = item;
+  }
+  return salida;
+}
+
+// Ejercicios que trabajan un grupo: directos (principal) e indirectos (secundario, cuentan media serie).
+export function ejerciciosDeMusculo(musculo: MusculoId, nombres: Record<string, string>): { directos: string[]; indirectos: string[] } {
+  const directos: string[] = [];
+  const indirectos: string[] = [];
+  for (const [id, nombre] of Object.entries(nombres)) {
+    const grupos = asociacionDeEjercicio(id, nombre);
+    if (grupos.principales.includes(musculo)) directos.push(id);
+    else if (grupos.secundarios.includes(musculo)) indirectos.push(id);
+  }
+  return { directos, indirectos };
+}
+
+// "hoy", "ayer" o "hace N días" entre una fecha ISO y hoy.
+export function haceCuanto(fecha: string, hoy = new Date()): string {
+  const dias = Math.round((new Date(`${aIso(hoy)}T12:00:00`).getTime() - new Date(`${fecha}T12:00:00`).getTime()) / 86_400_000);
+  return dias <= 0 ? 'hoy' : dias === 1 ? 'ayer' : `hace ${dias} días`;
 }
