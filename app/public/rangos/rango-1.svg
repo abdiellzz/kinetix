@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-62 -71 124 142">
+<polygon points="0,-64 55,-32 45,-26.2 0,-52.4" fill="#91949B" stroke="#91949B" stroke-width="0.6" stroke-linejoin="round"></polygon>
+<polygon points="55,-32 55,32 45,26.2 45,-26.2" fill="#575B61" stroke="#575B61" stroke-width="0.6" stroke-linejoin="round"></polygon>
+<polygon points="55,32 0,64 0,52.4 45,26.2" fill="#383B3F" stroke="#383B3F" stroke-width="0.6" stroke-linejoin="round"></polygon>
+<polygon points="0,64 -55,32 -45,26.2 0,52.4" fill="#52555B" stroke="#52555B" stroke-width="0.6" stroke-linejoin="round"></polygon>
+<polygon points="-55,32 -55,-32 -45,-26.2 -45,26.2" fill="#8B8F96" stroke="#8B8F96" stroke-width="0.6" stroke-linejoin="round"></polygon>
+<polygon points="-55,-32 0,-64 0,-52.4 -45,-26.2" fill="#ACAFB3" stroke="#ACAFB3" stroke-width="0.6" stroke-linejoin="round"></polygon>
+<polygon points="0,-52.4 45,-26.2 45,26.2 0,52.4 -45,26.2 -45,-26.2" fill="#16171A" stroke="#323538" stroke-width="1.2" stroke-linejoin="round"></polygon>
+<circle cx="0" cy="-58.5" r="2.2" fill="#3E4045"></circle>
+<circle cx="-0.6" cy="-59.2" r="1.1" fill="#A2A5AA"></circle>
+<circle cx="50" cy="-29" r="2.2" fill="#3E4045"></circle>
+<circle cx="49.4" cy="-29.7" r="1.1" fill="#A2A5AA"></circle>
+<circle cx="50" cy="29" r="2.2" fill="#3E4045"></circle>
+<circle cx="49.4" cy="28.3" r="1.1" fill="#A2A5AA"></circle>
+<circle cx="0" cy="58.5" r="2.2" fill="#3E4045"></circle>
+<circle cx="-0.6" cy="57.8" r="1.1" fill="#A2A5AA"></circle>
+<circle cx="-50" cy="29" r="2.2" fill="#3E4045"></circle>
+<circle cx="-50.6" cy="28.3" r="1.1" fill="#A2A5AA"></circle>
+<circle cx="-50" cy="-29" r="2.2" fill="#3E4045"></circle>
+<circle cx="-50.6" cy="-29.7" r="1.1" fill="#A2A5AA"></circle>
+<polygon points="0,-26 18,0 8.1,0 0,-11.7" fill="#4C4F54" stroke="#4C4F54" stroke-width="0.6" stroke-linejoin="round"></polygon>
+<polygon points="18,0 0,26 0,11.7 8.1,0" fill="#292B2F" stroke="#292B2F" stroke-width="0.6" stroke-linejoin="round"></polygon>
+<polygon points="0,26 -18,0 -8.1,0 0,11.7" fill="#404348" stroke="#404348" stroke-width="0.6" stroke-linejoin="round"></polygon>
+<polygon points="-18,0 0,-26 0,-11.7 -8.1,0" fill="#75777C" stroke="#75777C" stroke-width="0.6" stroke-linejoin="round"></polygon>
+<polygon points="0,-11.7 8.1,0 0,11.7 -8.1,0" fill="#7C7E82"></polygon>
+<path d="M-30 0 L-22 0 M22 0 L30 0" stroke="#54585E" stroke-width="2" stroke-linecap="round" fill="none"></path>
+</svg>

@@ -46,14 +46,27 @@ const tocar = async (elemento: Element) => {
 };
 
 const textoBotones = (raiz: HTMLElement) => Array.from(raiz.querySelectorAll('button')).map(b => b.textContent?.trim());
+const menuEjercicios = (raiz: HTMLElement) => raiz.querySelector<HTMLElement>('section.pf-menu[aria-label="Ejercicios"]');
 
-describe('Perfil · mapa muscular limpio e interacción táctil', () => {
+describe('Perfil V2 con rangos «Despertar» y mapa táctil', () => {
   let contenedor: HTMLDivElement;
   let root: Root;
 
   beforeEach(async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      configurable: true,
+      value: (consulta: string) => ({
+        matches: false, media: consulta, onchange: null,
+        addListener: () => {}, removeListener: () => {},
+        addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false,
+      }),
+    });
+    Element.prototype.scrollIntoView = vi.fn();
+
     // Cuatro grupos independientes cubren Base, Constante, Fuerte y Énfasis; el mayor volumen es tibiales.
+    // Los ejercicios sin historial aparecen como candidatos del músculo pero no alteran su nivel inicial.
     fixtures.catalogo = {
       'elevacion-gemelos': { nombre: 'Elevación de gemelos', activo: true },
       'extension-triceps-polea': { nombre: 'Extensión de tríceps en polea', activo: true },
@@ -61,12 +74,13 @@ describe('Perfil · mapa muscular limpio e interacción táctil', () => {
       'elevacion-frontal-barra': { nombre: 'Elevación frontal con barra', activo: true },
       'elevacion-tibial-prueba': { nombre: 'Elevación de tibial', activo: true },
       'press-banca': { nombre: 'Press de banca', activo: true },
+      'remo-sentado-polea': { nombre: 'Remo sentado en polea', activo: true },
     };
     fixtures.porEjercicio = {
-      'elevacion-gemelos': [registro(4)], // gemelos: 4 → Base (n1)
-      'extension-triceps-polea': [registro(10)], // tríceps: 10 → Constante (n2)
-      'elevacion-frontal-barra': [registro(20)], // hombros: 20 → Fuerte (n3)
-      'elevacion-tibial-prueba': [registro(32)], // tibiales: 32 → Énfasis (n4)
+      'elevacion-gemelos': [registro(4)], // gemelos: 4 → nivel 1
+      'extension-triceps-polea': [registro(10)], // tríceps: 10 → nivel 2
+      'elevacion-frontal-barra': [registro(20)], // hombros: 20 → nivel 3
+      'elevacion-tibial-prueba': [registro(32)], // tibiales: 32 → nivel 4
     };
 
     contenedor = document.createElement('div');
@@ -82,24 +96,22 @@ describe('Perfil · mapa muscular limpio e interacción táctil', () => {
     contenedor.remove();
   });
 
-  it('abre con musculo null, el mensaje exacto y sin lista de ejercicios abierta aunque haya un músculo muy trabajado', () => {
+  it('abre con musculo null, rango general a la vista, sin menú de ejercicios y sin barra de chips', () => {
     expect(contenedor.querySelector('.pf-m.sel')).toBeNull();
     expect(contenedor.querySelectorAll('path[aria-pressed="true"]')).toHaveLength(0);
-    expect(contenedor.querySelector('.pf-mensaje-inicial')?.textContent).toBe('MAPA COMPLETO · Toca un músculo');
-    expect(contenedor.querySelector('.pf-bandeja')).toBeNull();
-    expect(contenedor.textContent).not.toContain('Ejercicios para');
-    expect(contenedor.textContent).not.toContain('32 series');
-  });
+    expect(menuEjercicios(contenedor)).toBeNull();
+    expect(contenedor.querySelector('.pf-menu')).toBeNull();
+    const rango = contenedor.querySelector('.pf-rango')!;
+    expect(rango.textContent).toContain('RANGO GENERAL');
+    expect(rango.getAttribute('aria-expanded')).toBe('false');
+    expect(contenedor.querySelector('.pf-pista')?.textContent).toBe('Toca un músculo para ver sus ejercicios.');
 
-  it('elimina por completo la barra horizontal de chips y deja solo Frente/Espalda como control del mapa', () => {
     expect(contenedor.querySelector('nav')).toBeNull();
     expect(contenedor.querySelector('[aria-label="Zonas musculares"]')).toBeNull();
-    const etiquetasMapa = Array.from(contenedor.querySelectorAll('.pf-mapa button')).map(b => b.textContent?.trim());
-    expect(etiquetasMapa).toEqual(['Frente', 'Espalda']);
     expect(textoBotones(contenedor).filter(txt => MUSCULOS.some(m => m.nombre === txt))).toEqual([]);
   });
 
-  it('pinta todos los músculos desde el inicio según su nivel y usa colores oscuros claramente cromáticos', () => {
+  it('muestra desde el inicio las clases de nivel n1–n4 en los músculos, sin clases de preselección', () => {
     const esperados: [MusculoId, number][] = [['gemelos', 1], ['triceps', 2], ['hombros', 3], ['tibiales', 4], ['pecho', 0]];
     for (const [id, nivel] of esperados) {
       const trazos = contenedor.querySelectorAll(`path.pf-m[data-musculo="${id}"]`);
@@ -107,94 +119,95 @@ describe('Perfil · mapa muscular limpio e interacción táctil', () => {
       for (const trazo of trazos) {
         expect(trazo.classList.contains(`n${nivel}`)).toBe(true);
         expect(trazo.classList.contains('fuera')).toBe(false);
-        expect(trazo.getAttribute('style')).toBeNull(); // el color sale de su clase de nivel, no de un override plano
+        expect(trazo.classList.contains('principal')).toBe(false);
+        expect(trazo.getAttribute('style')).toBeNull();
       }
     }
-    for (let nivel = 0; nivel <= 4; nivel += 1) {
-      expect(contenedor.querySelector(`.pf-leyenda i.n${nivel}`)).toBeTruthy();
-    }
-    expect(Array.from(contenedor.querySelectorAll('.pf-leyenda span')).map(s => s.textContent))
-      .toEqual(['Sin datos', 'Base', 'Constante', 'Fuerte', 'Énfasis']);
+    for (let nivel = 1; nivel <= 4; nivel += 1) expect(contenedor.querySelector(`.pf-escala i.n${nivel}`)).toBeTruthy();
   });
 
-  it('agrega áreas táctiles invisibles más anchas en músculos pequeños sin quedar por encima del trazo visible', async () => {
+  it('tiene áreas táctiles invisibles más anchas en músculos pequeños que también seleccionan al tocarlas', async () => {
     const haloPequeno = contenedor.querySelector('.pf-area-toque[data-musculo="tibiales"]')!;
     const haloGrande = contenedor.querySelector('.pf-area-toque[data-musculo="pecho"]')!;
-    expect(haloPequeno).toBeTruthy();
-    expect(haloGrande).toBeTruthy();
     expect(haloPequeno.getAttribute('fill')).toBe('transparent');
     expect(haloPequeno.getAttribute('stroke')).toBe('transparent');
     expect(Number(haloPequeno.getAttribute('stroke-width'))).toBeGreaterThan(Number(haloGrande.getAttribute('stroke-width')));
-
-    // Los halos están antes que la capa visible en el DOM; los trazos base tienen pointer-events:none.
     expect(haloPequeno.compareDocumentPosition(contenedor.querySelector('path.pf-m')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(contenedor.querySelectorAll('path.pf-t').length).toBeGreaterThan(0);
 
-    // Un toque en el halo invisible selecciona el músculo pequeño y conserva su color de nivel.
     await tocar(haloPequeno);
-    expect(contenedor.querySelector('#pf-bandeja-titulo')?.textContent).toBe('Ejercicios para tibiales');
+    const menu = menuEjercicios(contenedor)!;
+    expect(menu).toBeTruthy();
+    expect(menu.querySelector('h2')?.textContent).toBe('Para tibiales');
     expect(contenedor.querySelectorAll('path.pf-m[data-musculo="tibiales"].sel.n4').length).toBeGreaterThan(0);
   });
 
-  it('muestra los ejercicios en una bandeja ligera solo tras tocar el músculo, sin Ver ni estados repetidos', async () => {
-    await tocar(contenedor.querySelector('path.pf-m[data-musculo="triceps"]')!);
-    const bandeja = contenedor.querySelector('.pf-bandeja')!;
-    expect(bandeja).toBeTruthy();
-    expect(bandeja.querySelector('h2')?.textContent).toBe('Ejercicios para tríceps');
-    expect(bandeja.textContent).toContain('Extensión de tríceps en polea');
-    expect(bandeja.textContent).toContain('10 series');
-    expect(bandeja.textContent).toContain('Flexión cerrada para tríceps');
-    expect(bandeja.textContent).not.toContain('Sin registrar');
-    const grupos = bandeja.querySelectorAll('.pf-grupo-ejercicios');
-    expect(grupos).toHaveLength(2); // directos y el indirecto (press-banca, que también activa tríceps)
-    expect(grupos[0]?.querySelectorAll('.pf-ejercicio-item')).toHaveLength(2);
-    expect(grupos[0]?.querySelectorAll('.pf-ejercicio-item small')).toHaveLength(1);
-    expect(grupos[1]?.textContent).toContain('Press de banca');
-    expect(grupos[1]?.querySelectorAll('small')).toHaveLength(0);
-    expect(bandeja.querySelector('button:not(.pf-cerrar)')).toBeNull();
-    expect(textoBotones(bandeja as HTMLElement)).not.toContain('Ver');
+  it('muestra directos al tocar un músculo, deja los indirectos plegados y resalta el ejercicio tocado', async () => {
+    expect(menuEjercicios(contenedor)).toBeNull();
+    await tocar(contenedor.querySelector('path.pf-m[data-musculo="pecho"]')!);
+    const menu = menuEjercicios(contenedor)!;
+    expect(menu).toBeTruthy();
+    expect(menu.querySelector('h2')?.textContent).toBe('Para pecho');
+    expect(menu.textContent).toContain('Press de banca');
+    expect(menu.textContent).not.toContain('Flexión cerrada para tríceps');
+    expect(menu.textContent).not.toContain('Sin registrar');
+    expect(textoBotones(menu)).not.toContain('Ver');
 
-    // Filas limpias: elementos de lista sencillos, sin tarjetas, miniaturas ni botones por ejercicio.
-    for (const item of bandeja.querySelectorAll('.pf-ejercicio-item')) {
-      expect(item.tagName).toBe('LI');
-      expect(item.querySelectorAll('button, a, div, img, article')).toHaveLength(0);
-    }
+    const botonMas = menu.querySelector('.pf-mas')!;
+    expect(botonMas.textContent).toContain('También lo trabajan');
+    expect(botonMas.getAttribute('aria-expanded')).toBe('false');
+    await tocar(botonMas);
+    expect(menu.textContent).toContain('Flexión cerrada para tríceps');
+
+    // Tocar un ejercicio ilumina sus músculos en el cuerpo.
+    const filaIndirecta = Array.from(menu.querySelectorAll<HTMLButtonElement>('ul button')).find(b => b.textContent?.includes('Flexión cerrada para tríceps'))!;
+    await tocar(filaIndirecta);
+    expect(contenedor.querySelectorAll('path.pf-m.principal[data-musculo="triceps"]').length).toBeGreaterThan(0);
+    expect(contenedor.querySelectorAll('path.pf-m.secundario[data-musculo="pecho"]').length).toBeGreaterThan(0);
   });
 
-  it('vuelve a la vista limpia al volver a tocar el músculo o al cerrar el panel', async () => {
+  it('devuelve la vista limpia sin selección al volver a tocar el músculo o pulsar Cerrar', async () => {
     const pecho = () => contenedor.querySelector('path.pf-m[data-musculo="pecho"]')!;
 
+    // Incluso si había un ejercicio resaltado, retoque sobre el músculo cierra todo.
     await tocar(pecho());
-    expect(contenedor.querySelector('.pf-bandeja')).toBeTruthy();
-    expect(contenedor.querySelectorAll('path.pf-m.sel')).not.toHaveLength(0);
-
-    // Segundo toque en el mismo músculo: deselecciona por completo.
+    await tocar(menuEjercicios(contenedor)!.querySelector('.pf-menu li button')!);
+    expect(contenedor.querySelector('.pf-m.principal')).toBeTruthy();
     await tocar(pecho());
-    expect(contenedor.querySelector('.pf-bandeja')).toBeNull();
+    expect(menuEjercicios(contenedor)).toBeNull();
     expect(contenedor.querySelector('.pf-m.sel')).toBeNull();
-    expect(contenedor.querySelector('.pf-mensaje-inicial')?.textContent).toBe('MAPA COMPLETO · Toca un músculo');
+    expect(contenedor.querySelector('.pf-m.principal')).toBeNull();
+    expect(contenedor.querySelectorAll('path.pf-m[data-musculo="pecho"].n0').length).toBeGreaterThan(0);
 
-    // Selecciona de nuevo y cierra desde la bandeja: mismo resultado limpio.
-    await tocar(pecho());
-    expect(contenedor.querySelector('.pf-bandeja')).toBeTruthy();
-    await tocar(contenedor.querySelector('button[aria-label="Cerrar panel de ejercicios"]')!);
-    expect(contenedor.querySelector('.pf-bandeja')).toBeNull();
+    // También con el botón X del panel.
+    await tocar(contenedor.querySelector('path.pf-m[data-musculo="triceps"]')!);
+    expect(menuEjercicios(contenedor)).toBeTruthy();
+    await tocar(contenedor.querySelector('button[aria-label="Cerrar ejercicios"]')!);
+    expect(menuEjercicios(contenedor)).toBeNull();
     expect(contenedor.querySelector('.pf-m.sel')).toBeNull();
-    expect(contenedor.querySelector('.pf-mensaje-inicial')?.textContent).toBe('MAPA COMPLETO · Toca un músculo');
   });
 
-  it('permite elegir músculos de espalda tocando la figura en la vista Espalda sin chips', async () => {
+  it('permite tocar músculos de espalda usando «Ver espalda» sin necesidad de chips', async () => {
     expect(contenedor.querySelector('path.pf-m[data-musculo="dorsales"]')).toBeNull();
-    const botonEspalda = Array.from(contenedor.querySelectorAll('.pf-vistas button')).find(b => b.textContent === 'Espalda')!;
-    await tocar(botonEspalda);
+    const botonGirar = contenedor.querySelector('.pf-pie-mapa button')!;
+    expect(botonGirar.textContent).toContain('Ver espalda');
+    await tocar(botonGirar);
     expect(contenedor.querySelector('path.pf-m[data-musculo="dorsales"]')).toBeTruthy();
     await tocar(contenedor.querySelector('path.pf-m[data-musculo="dorsales"]')!);
-    expect(contenedor.querySelector('#pf-bandeja-titulo')?.textContent).toBe('Ejercicios para dorsales');
+    const menu = menuEjercicios(contenedor)!;
+    expect(menu.querySelector('h2')?.textContent).toBe('Para dorsales');
+    expect(menu.textContent).toContain('Remo sentado en polea');
+  });
 
-    // Cambiar de lado del cuerpo tampoco arrastra una selección oculta.
-    const botonFrente = Array.from(contenedor.querySelectorAll('.pf-vistas button')).find(b => b.textContent === 'Frente')!;
-    await tocar(botonFrente);
-    expect(contenedor.querySelector('.pf-bandeja')).toBeNull();
-    expect(contenedor.querySelector('.pf-mensaje-inicial')?.textContent).toBe('MAPA COMPLETO · Toca un músculo');
+  it('abre la escalera de rangos desde la tarjeta general sin elegir músculo ni abrir ejercicios', async () => {
+    await tocar(contenedor.querySelector('.pf-rango')!);
+    const escalera = contenedor.querySelector('section.pf-menu.pf-rangos')!;
+    expect(escalera).toBeTruthy();
+    expect(Array.from(escalera.querySelectorAll('li b')).map(b => b.textContent))
+      .toEqual(['Latente', 'Despertado', 'Cazador', 'Monarca', 'Absoluto']);
+    expect(contenedor.querySelector('.pf-m.sel')).toBeNull();
+    expect(menuEjercicios(contenedor)).toBeNull();
+
+    await tocar(contenedor.querySelector('button[aria-label="Cerrar rangos"]')!);
+    expect(contenedor.querySelector('.pf-menu')).toBeNull();
   });
 });

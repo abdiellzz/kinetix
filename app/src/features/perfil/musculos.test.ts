@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Registro } from '../../dominio/progresion';
 import CATALOGO_BASE from '../../../../supabase/migrations/0010_ejercicios_iniciales.sql?raw';
 import CATALOGO_AMPLIADO from '../../../../supabase/migrations/0011_catalogo_ejercicios_ampliado.sql?raw';
-import { FIGURA, ZONAS } from './figura';
+import { ANCLAS, FIGURA, ZONAS } from './figura';
 import { actividadPorEjercicio, actividadPorMusculo, asociacionDeEjercicio, ejerciciosDeMusculo, gruposDeEjercicio, haceCuanto, MUSCULOS, MUSCULOS_POR_EJERCICIO, rangoMuscular } from './musculos';
 
 describe('mapa muscular con rangos de progresión', () => {
@@ -23,6 +23,18 @@ describe('mapa muscular con rangos de progresión', () => {
     // los que se ven por ambos lados no obligan a girar la figura
     expect(ZONAS.frente).toContain('hombros');
     expect(ZONAS.espalda).toContain('hombros');
+  });
+
+  it('tiene un punto de anclaje para la guía de cada grupo visible', () => {
+    for (const vista of ['frente', 'espalda'] as const) {
+      expect(Object.keys(ANCLAS[vista]).sort()).toEqual([...ZONAS[vista]].sort());
+      for (const [x, y] of Object.values(ANCLAS[vista])) {
+        expect(x).toBeGreaterThan(50);
+        expect(x).toBeLessThan(100);
+        expect(y).toBeGreaterThan(0);
+        expect(y).toBeLessThan(100);
+      }
+    }
   });
 
   it('tiene asociaciones explícitas para todos los ejercicios del catálogo SQL', () => {

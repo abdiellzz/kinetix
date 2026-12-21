@@ -1,10 +1,12 @@
 import { CAJA, FIGURA, type Vista } from './figura';
-import { MUSCULOS, type MusculoId } from './musculos';
+import { MUSCULOS, type AsociacionMuscular, type MusculoId } from './musculos';
 
 type Props = {
   vista: Vista;
   niveles: Record<MusculoId, number>;
   seleccionado: MusculoId | null;
+  // Con un ejercicio activo el mapa resalta qué trabaja ese ejercicio.
+  ejercicio: AsociacionMuscular | null;
   alTocar: (id: MusculoId) => void;
 };
 
@@ -25,11 +27,15 @@ const ANCHO_TOQUE_PEQUENO: Partial<Record<MusculoId, number>> = {
 
 const NOMBRE = Object.fromEntries(MUSCULOS.map(m => [m.id, m.nombre])) as Record<MusculoId, string>;
 
-export default function MapaMuscular({ vista, niveles, seleccionado, alTocar }: Props) {
+export default function MapaMuscular({ vista, niveles, seleccionado, ejercicio, alTocar }: Props) {
   const clase = (id: MusculoId) => {
-    const base = `pf-m n${niveles[id] ?? 0}`;
-    if (id === seleccionado) return `${base} sel`;
-    return seleccionado ? `${base} atenuado` : base;
+    if (ejercicio) {
+      if (ejercicio.principales.includes(id)) return 'pf-m principal';
+      if (ejercicio.secundarios.includes(id)) return 'pf-m secundario';
+      return 'pf-m fuera';
+    }
+    const nivel = `pf-m n${niveles[id] ?? 0}`;
+    return id === seleccionado ? `${nivel} sel` : seleccionado ? `${nivel} atenuado` : nivel;
   };
 
   // Halos ordenados de menor a mayor grosor: en la piel libre alrededor del cuerpo,
