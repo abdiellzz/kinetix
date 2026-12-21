@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Registro } from '../../dominio/progresion';
-import AVATAR from '../../../public/avatar-gym.html?raw';
 import CATALOGO_BASE from '../../../../supabase/migrations/0010_ejercicios_iniciales.sql?raw';
 import CATALOGO_AMPLIADO from '../../../../supabase/migrations/0011_catalogo_ejercicios_ampliado.sql?raw';
-import { actividadPorMusculo, asociacionDeEjercicio, gruposDeEjercicio, MUSCULOS, MUSCULOS_POR_EJERCICIO, rangoMuscular } from './musculos';
+import { FIGURA, ZONAS } from './figura';
+import { actividadPorEjercicio, actividadPorMusculo, asociacionDeEjercicio, ejerciciosDeMusculo, gruposDeEjercicio, haceCuanto, MUSCULOS, MUSCULOS_POR_EJERCICIO, rangoMuscular } from './musculos';
 
 describe('mapa muscular con rangos de progresión', () => {
   it('usa los dieciséis grupos del avatar, todos con nivel propio', () => {
@@ -13,16 +13,16 @@ describe('mapa muscular con rangos de progresión', () => {
     expect(MUSCULOS.map(m => m.id)).toContain('lumbares');
   });
 
-  it('conserva el SVG del archivo y sincroniza todos sus grupos con la API GymAvatar', () => {
-    const delSvg = [...AVATAR.matchAll(/data-muscle="([^"]+)"/g)].map(match => match[1]);
-    expect([...new Set(delSvg)].sort()).toEqual(MUSCULOS.map(m => m.id).sort());
-    expect(AVATAR).toContain('window.GymAvatar');
-    expect(AVATAR).toContain('setMuscles,');
-    expect(AVATAR).toContain('background-color:transparent !important');
-    expect(AVATAR).toContain('data-level="strong"');
-    expect(AVATAR).toContain('data-level="high"');
-    expect(AVATAR).toContain("['rest', 'low', 'mid', 'strong', 'high'][level]");
-    expect(AVATAR).not.toContain('markExercise');
+  it('dibuja en la figura los dieciséis grupos y sabe en qué vista se ve cada uno', () => {
+    const deLaFigura = [...FIGURA.frente, ...FIGURA.espalda].flatMap(t => (t.k === 'm' ? [t.m] : []));
+    expect([...new Set(deLaFigura)].sort()).toEqual(MUSCULOS.map(m => m.id).sort());
+    expect(ZONAS.frente).toContain('pecho');
+    expect(ZONAS.frente).not.toContain('dorsales');
+    expect(ZONAS.espalda).toContain('dorsales');
+    expect(ZONAS.espalda).not.toContain('pecho');
+    // los que se ven por ambos lados no obligan a girar la figura
+    expect(ZONAS.frente).toContain('hombros');
+    expect(ZONAS.espalda).toContain('hombros');
   });
 
   it('tiene asociaciones explícitas para todos los ejercicios del catálogo SQL', () => {
@@ -79,5 +79,32 @@ describe('mapa muscular con rangos de progresión', () => {
     expect(rangoMuscular(8).nombre).toBe('Constante');
     expect(rangoMuscular(16).nombre).toBe('Fuerte');
     expect(rangoMuscular(28).nivel).toBe(4);
+  });
+
+  it('lista los ejercicios de un músculo separando trabajo directo e indirecto', () => {
+    const nombres = { 'press-banca': 'Press de banca con barra', 'flexion-triceps-cerrada': 'Flexión cerrada para tríceps', 'curl-biceps-barra': 'Curl de bíceps con barra', propio: 'Elevación de tibial' };
+    expect(ejerciciosDeMusculo('pecho', nombres)).toEqual({ directos: ['press-banca'], indirectos: ['flexion-triceps-cerrada'] });
+    expect(ejerciciosDeMusculo('tibiales', nombres)).toEqual({ directos: ['propio'], indirectos: [] });
+    expect(ejerciciosDeMusculo('gluteos', nombres)).toEqual({ directos: [], indirectos: [] });
+  });
+
+  it('cuenta las series de cada ejercicio en la ventana de treinta días', () => {
+    const serie = { carga: 100, reps: 10 };
+    const actividad = actividadPorEjercicio({
+      'press-banca': [
+        { fecha: '2026-11-01', sesion: null, sets: [serie, serie] },
+        { fecha: '2026-12-10', sesion: null, sets: [serie, serie, serie] },
+        { fecha: '2026-12-15', sesion: null, sets: [] },
+      ],
+    }, new Date('2026-12-17T12:00:00'));
+    expect(actividad['press-banca']).toEqual({ series30: 3, ultima: '2026-12-10' });
+    expect(actividad['curl-biceps-barra']).toBeUndefined();
+  });
+
+  it('dice hace cuánto fue la última vez', () => {
+    const hoy = new Date('2026-12-17T12:00:00');
+    expect(haceCuanto('2026-12-17', hoy)).toBe('hoy');
+    expect(haceCuanto('2026-12-16', hoy)).toBe('ayer');
+    expect(haceCuanto('2026-12-10', hoy)).toBe('hace 7 días');
   });
 });
