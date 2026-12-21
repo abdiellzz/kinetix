@@ -1,0 +1,105 @@
+/* Perfil · el mapa muscular es el protagonista y hay un solo acento (--azul) que sube con el nivel. */
+.pf-identidad { display:flex; align-items:center; gap:10px; flex:none; text-align:right; }
+.pf-identidad b,.pf-identidad small { display:block; max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pf-identidad b { font-size:13px; font-weight:600; }
+.pf-identidad small { color:var(--tenue); font-size:11px; }
+.pf-inicial { display:grid; place-items:center; width:42px; height:42px; flex:none; border:1px solid var(--linea); border-radius:13px; background:var(--sup); font:700 22px/1 var(--titular); }
+
+.pf-cifras { display:grid; grid-template-columns:repeat(3,1fr); padding:12px 2px; border-block:1px solid var(--linea); }
+.pf-cifras span { display:grid; gap:2px; }
+.pf-cifras span+span { padding-left:14px; border-left:1px solid var(--linea); }
+.pf-cifras b { font:600 34px/1 var(--titular); font-variant-numeric:tabular-nums; }
+.pf-cifras small { color:var(--tenue); font-size:11px; }
+
+/* Figura a la izquierda (62 %) y su lectura abajo a la derecha (38 %). */
+.pf-mapa { display:grid; grid-template-columns:minmax(0,62fr) minmax(0,38fr); gap:12px; margin-top:20px; }
+.pf-figura { background:radial-gradient(closest-side at 50% 40%, color-mix(in oklab, var(--azul) 15%, transparent), transparent); }
+.pf-mapa,.pf-leyenda,.pf-zonas { --pf-reposo: light-dark(#d3d8e0, #202733); --pf-mezcla: light-dark(#dde2ea, #1c232e); }
+.pf-svg {
+  --pf-silueta: light-dark(#e4e7ec, #171e29);
+  --pf-rostro: light-dark(#eceef2, #202731);
+  --pf-cabello: light-dark(#3a414c, #0c0f15);
+  --pf-trazo: light-dark(#b3bbc7, #3a4454);
+  display:block; width:100%; height:auto; overflow:visible;
+}
+.pf-t { stroke:var(--pf-trazo); stroke-width:1.4; stroke-linejoin:round; stroke-linecap:round; }
+.pf-t-b { fill:var(--pf-silueta); }
+.pf-t-f { fill:var(--pf-rostro); }
+.pf-t-c { fill:var(--pf-cabello); stroke-width:1.2; }
+.pf-t-l,.pf-t-s { fill:none; }
+.pf-m { fill:var(--pf-reposo); stroke:var(--fondo); stroke-width:1.6; stroke-linejoin:round; cursor:pointer; transition:fill .28s ease, opacity .28s ease, stroke .2s ease; }
+.pf-m.n1,.pf-leyenda i.n1,.pf-zonas i.n1 { fill:color-mix(in oklab, var(--azul) 24%, var(--pf-mezcla)); background:color-mix(in oklab, var(--azul) 24%, var(--pf-mezcla)); }
+.pf-m.n2,.pf-leyenda i.n2,.pf-zonas i.n2 { fill:color-mix(in oklab, var(--azul) 48%, var(--pf-mezcla)); background:color-mix(in oklab, var(--azul) 48%, var(--pf-mezcla)); }
+.pf-m.n3,.pf-leyenda i.n3,.pf-zonas i.n3 { fill:color-mix(in oklab, var(--azul) 74%, var(--pf-mezcla)); background:color-mix(in oklab, var(--azul) 74%, var(--pf-mezcla)); }
+.pf-m.n4,.pf-m.principal,.pf-leyenda i.n4,.pf-zonas i.n4,.pf-leyenda i.principal,.pf-clave i.principal { fill:var(--azul); background:var(--azul); }
+.pf-m.secundario,.pf-leyenda i.secundario,.pf-clave i.secundario { fill:color-mix(in oklab, var(--azul) 45%, var(--pf-mezcla)); background:color-mix(in oklab, var(--azul) 45%, var(--pf-mezcla)); }
+.pf-m.sel { stroke:var(--tinta); stroke-width:2.4; filter:drop-shadow(0 0 6px var(--azul)); }
+.pf-m.principal { filter:drop-shadow(0 0 6px var(--azul)); }
+.pf-m.atenuado { opacity:.8; }
+.pf-m.fuera { opacity:.7; }
+
+.pf-columna { display:flex; flex-direction:column; justify-content:space-between; gap:16px; }
+.pf-vistas { display:flex; height:44px; padding:3px; border:1px solid var(--linea); border-radius:13px; background:var(--sup); }
+.pf-vistas button { flex:1; padding:0; border-radius:10px; color:var(--tenue); font-size:12px; font-weight:600; }
+.pf-vistas button[aria-pressed="true"] { background:var(--sup2); color:var(--tinta); box-shadow:inset 0 0 0 1px var(--linea); }
+
+.pf-lectura p { margin:2px 0 0; font-size:12px; line-height:1.4; }
+.pf-lectura h2 { margin:4px 0 0; font:600 32px/1 var(--titular); }
+.pf-lectura h2.largo { font-size:23px; line-height:1.05; }
+.pf-eyebrow { margin:0; color:var(--tenue); font-size:10px; font-weight:600; letter-spacing:.14em; }
+.pf-tenue { color:var(--tenue); }
+.pf-lectura .pf-tenue { font-size:11px; }
+.pf-segmentos { display:flex; gap:3px; margin-top:14px; }
+.pf-segmentos i { flex:1; height:4px; border-radius:2px; background:var(--linea); }
+.pf-segmentos i.lleno { background:var(--azul); }
+.pf-lectura .pf-rango { margin:8px 0 4px; color:var(--azul); font-size:15px; font-weight:600; }
+.pf-lectura .pf-clave { display:flex; align-items:center; gap:6px; margin-top:12px; }
+.pf-clave i { width:8px; height:8px; border-radius:50%; }
+.pf-lectura .pf-clave + p { font-size:13px; }
+.pf-lectura .pf-aparte { margin-top:10px; }
+.pf-volver { height:44px; margin-top:4px; padding:0; color:var(--azul); font-size:12px; font-weight:600; }
+
+.pf-leyenda { display:flex; flex-wrap:wrap; gap:6px 12px; margin:12px 0 0; color:var(--tenue); font-size:11px; }
+.pf-leyenda span { display:flex; align-items:center; gap:5px; }
+.pf-leyenda i { width:10px; height:10px; border-radius:3px; background:var(--pf-reposo); }
+
+.pf-zonas { display:flex; gap:8px; margin:18px -14px 0; padding:0 14px; overflow-x:auto; scrollbar-width:none; }
+.pf-zonas::-webkit-scrollbar { display:none; }
+.pf-zonas button { display:flex; align-items:center; gap:8px; flex:none; height:44px; padding:0 14px; border:1px solid var(--linea); border-radius:22px; background:var(--sup); color:var(--tenue); font-size:13px; font-weight:600; }
+.pf-zonas button[aria-pressed="true"] { border-color:var(--azul); background:color-mix(in oklab, var(--azul) 14%, var(--sup)); color:var(--tinta); }
+.pf-zonas i { width:8px; height:8px; border-radius:50%; background:var(--linea); }
+
+.pf-ejercicios { margin-top:26px; }
+.pf-ejercicios h2 { margin:0; font:600 26px/1.1 var(--titular); }
+.pf-ejercicios > .pf-tenue { margin:2px 0 0; font-size:12px; }
+.pf-ejercicios > .pf-eyebrow { margin-top:16px; }
+.pf-ejercicios ul { display:grid; gap:8px; margin:8px 0 0; padding:0; list-style:none; }
+.pf-ejercicio { border:1px solid var(--linea); border-radius:16px; background:var(--sup); }
+.pf-ejercicio.abierto { border-color:var(--azul); background:color-mix(in oklab, var(--azul) 10%, var(--sup)); }
+.pf-ejercicio button { display:flex; align-items:center; gap:12px; width:100%; padding:10px 14px 10px 10px; text-align:left; }
+.pf-miniatura { display:grid; place-items:center; width:56px; height:56px; flex:none; border-radius:12px; background:var(--sup2); color:var(--tenue); font:600 22px/1 var(--titular); }
+.pf-miniatura img { width:48px; height:48px; object-fit:contain; mix-blend-mode:multiply; }
+.pf-ejercicio-texto { flex:1; }
+.pf-ejercicio-texto b { display:block; font-size:14px; font-weight:600; line-height:1.25; }
+.pf-ejercicio-texto small { display:block; margin-top:3px; color:var(--tenue); font-size:12px; }
+.pf-ejercicio-accion { flex:none; color:var(--azul); font-size:12px; font-weight:600; }
+.pf-ejercicio-detalle { margin:0; padding:0 14px 12px 78px; color:var(--tenue); font-size:12px; line-height:1.5; }
+.pf-ejercicio-detalle b { color:var(--tinta); font-weight:600; }
+.pf-ejercicio.compacta { border-radius:14px; }
+.pf-ejercicio.compacta button { min-height:48px; padding:6px 14px 6px 6px; }
+.pf-ejercicio.compacta .pf-miniatura { width:36px; height:36px; border-radius:9px; font-size:16px; }
+.pf-ejercicio.compacta .pf-miniatura img { width:30px; height:30px; }
+.pf-ejercicio.compacta .pf-ejercicio-texto b { font-size:13px; font-weight:400; }
+.pf-ejercicio.compacta .pf-ejercicio-accion { color:var(--tenue); font-weight:400; }
+.pf-ejercicio.compacta.abierto .pf-ejercicio-accion { color:var(--azul); font-weight:600; }
+.pf-ejercicio.compacta .pf-ejercicio-detalle { padding-left:54px; padding-bottom:10px; }
+.pf-sin-ejercicios { margin:14px 0 0; padding:16px; border:1px dashed var(--linea); border-radius:16px; color:var(--tenue); font-size:13px; line-height:1.5; }
+
+.pf-herramientas { display:flex; flex-wrap:wrap; gap:6px; margin-top:28px; padding-top:18px; border-top:1px solid var(--linea); }
+.pf-herramientas a { display:flex; align-items:center; height:44px; padding:0 12px; border:1px solid var(--linea); border-radius:22px; background:var(--sup); color:var(--tenue); font-size:12px; font-weight:600; }
+.pf-herramientas a:active { color:var(--azul); border-color:var(--azul); }
+
+@media (prefers-color-scheme: dark) {
+  .pf-miniatura img { filter:invert(1) contrast(1.3); mix-blend-mode:screen; }
+}
+@media (prefers-reduced-motion:reduce) { .pf-m { transition:none; } }

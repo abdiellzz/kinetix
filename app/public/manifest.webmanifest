@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Kinetix AI",
+  "short_name": "Kinetix",
+  "description": "Entreno, progreso, cuerpo y plan de hipertrofia.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1216",
+  "theme_color": "#0f1216",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Hoy", "url": "/", "icons": [{ "src": "/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Coach", "url": "/coach", "icons": [{ "src": "/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Registrar peso", "url": "/cuerpo", "icons": [{ "src": "/icono-192.png", "sizes": "192x192" }] }
+  ]
+}
