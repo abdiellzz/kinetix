@@ -1,0 +1,38 @@
+.pantalla:has(.redactar) { padding-bottom: calc(var(--barra) + 96px + env(safe-area-inset-bottom)); }
+.hilos { width: 100%; margin-bottom: 10px; }
+.chat { display: flex; flex-direction: column; gap: 8px; }
+.bienvenida { color: var(--tenue); padding: 8px 2px; }
+.bienvenida p { margin: 0 0 12px; }
+.sugerencias { display: flex; flex-wrap: wrap; gap: 8px; }
+.sugerencias .chip { text-align: left; }
+
+.burbuja { max-width: 88%; padding: 10px 14px; border-radius: 18px; font-size: 15.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.burbuja.yo { align-self: end; background: var(--azul); color: #fff; border-bottom-right-radius: 6px; white-space: pre-wrap; }
+.burbuja.coach { align-self: start; background: var(--sup); border: 1px solid var(--linea); border-bottom-left-radius: 6px; }
+.burbuja p { margin: 0 0 6px; }
+.burbuja p:last-child { margin-bottom: 0; }
+.burbuja ul { margin: 2px 0 6px; padding-left: 20px; }
+.aviso-app { align-self: end; margin: 0; color: var(--tenue); font-size: 12.5px; }
+
+.propuesta { align-self: stretch; display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--linea); background: var(--sup); }
+.propuesta b { font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--azul); }
+.propuesta small { color: var(--tenue); font-size: 13.5px; }
+.propuesta.pendiente { border-color: var(--azul); background: var(--azul-l); }
+.propuesta.aplicada b { color: var(--verde); }
+.propuesta.descartada { opacity: .6; }
+.propuesta.descartada b { color: var(--tenue); }
+.propuesta .acciones { display: flex; justify-content: end; gap: 8px; margin-top: 6px; }
+
+.pensando { color: var(--tenue); font-size: 14px; margin: 2px 4px; animation: latido 1.4s ease-in-out infinite; }
+@keyframes latido { 50% { opacity: .45; } }
+.apagado { background: var(--amarillo-l); color: var(--amarillo); padding: 12px 14px; border-radius: 12px; font-size: 14px; }
+
+.redactar {
+  position: fixed; z-index: 15; inset: auto 0 calc(var(--barra) + env(safe-area-inset-bottom)) 0;
+  display: grid; grid-template-columns: 1fr 52px; gap: 8px; align-items: end;
+  padding: 10px max(14px, calc((100vw - 560px) / 2 + 14px));
+  background: var(--sup2); border-top: 1px solid var(--linea);
+}
+.redactar textarea { resize: none; max-height: 140px; field-sizing: content; min-height: 48px; }
+.redactar .boton { height: 48px; font-size: 22px; padding: 0; }
+.avisos { grid-column: 1 / -1; margin: 0; color: var(--tenue); font-size: 12.5px; }

@@ -1,0 +1,91 @@
+.dock {
+  --dock-bg: #171b25;
+  --dock-line: #242a38;
+  --dock-text: #e9edf5;
+  --dock-muted: #8c95a8;
+  --dock-blue: #6b9bf8;
+  --dock-blue-soft: #1b2745;
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(402px, calc(100% - 28px));
+  height: 68px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--dock-line);
+  border-radius: 34px;
+  background: var(--dock-bg);
+  box-shadow: 0 10px 30px #0007;
+}
+.dock-tab {
+  all: unset;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  flex: none;
+  padding: 0 12px;
+  border-radius: 24px;
+  color: var(--dock-muted);
+  cursor: pointer;
+  transition: background .25s, color .25s, padding .25s;
+}
+.dock-tab svg,.dock-go svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dock-tab span {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: max-width .3s ease, opacity .2s ease;
+}
+.dock-tab.activa { background: var(--dock-blue-soft); color: var(--dock-blue); }
+.dock-tab.activa span { max-width: 90px; opacity: 1; }
+.dock-tab:focus-visible,.dock-go:focus-visible { outline: 2px solid var(--dock-blue); outline-offset: 3px; }
+.dock-go {
+  all: unset;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  margin-top: -30px;
+  border: 5px solid #0d1016;
+  border-radius: 50%;
+  background: var(--dock-blue);
+  color: #0d1016;
+  cursor: pointer;
+  transition: transform .15s;
+}
+.dock-go:active { transform: scale(.93); }
+.dock-go-label {
+  position: absolute;
+  left: 50%;
+  bottom: -17px;
+  transform: translateX(-50%);
+  color: var(--dock-muted);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dock-go svg { width: 28px; height: 28px; stroke-width: 2.2; }
+@media (prefers-reduced-motion: reduce) { .dock-tab,.dock-tab span,.dock-go { transition: none; } }
+.dock-dot { position:absolute; top:8px; right:9px; width:9px; height:9px; border:2px solid var(--dock-bg); border-radius:50%; background:#ff9a3c; }
+.dock-tab.activa .dock-dot { display:none; }
