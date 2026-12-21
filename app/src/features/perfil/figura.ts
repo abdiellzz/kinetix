@@ -116,3 +116,15 @@ const zonasDe = (vista: Vista): MusculoId[] => [...new Set(FIGURA[vista].flatMap
 
 // Grupos que se ven en cada vista; algunos (hombros, tríceps…) aparecen en las dos.
 export const ZONAS: Record<Vista, MusculoId[]> = { frente: zonasDe('frente'), espalda: zonasDe('espalda') };
+
+// Punto de cada grupo (en % del ancho y alto de la figura) del que sale la guía hacia su etiqueta.
+export const ANCLAS: Record<Vista, Partial<Record<MusculoId, readonly [number, number]>>> = {
+  frente: {
+    hombros: [71.3, 25.5], pecho: [61.5, 26.9], biceps: [77.7, 34.3], triceps: [81.3, 33.9], antebrazos: [84.6, 45.6], oblicuos: [65.1, 38.1],
+    abdominales: [55.1, 40.9], cuadriceps: [61.4, 61.3], aductores: [54.9, 57.4], gemelos: [62.0, 82.2], tibiales: [62.1, 83.4],
+  },
+  espalda: {
+    trapecios: [57.8, 25.6], hombros: [70.7, 25.4], triceps: [78.8, 34.6], antebrazos: [84.6, 45.5], dorsales: [63.2, 35.2],
+    lumbares: [54.1, 42.6], oblicuos: [61.3, 45.0], gluteos: [58.5, 52.2], isquiotibiales: [60.0, 63.8], gemelos: [61.7, 80.7],
+  },
+};
