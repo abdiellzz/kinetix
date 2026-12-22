@@ -189,7 +189,7 @@ async function ejecutar(sb: SupabaseClient, nombre: string, e: Record<string, un
       const [aj, ejs, ses, sej] = await Promise.all([
         sb.from('ajustes').select('inicio, tolerancia_bajo_piso').single(),
         sb.from('ejercicios').select('id, nombre, series, reps_min, reps_max, carga, paso, nota, activo'),
-        sb.from('sesiones_plan').select('id, nombre, dia').order('orden'),
+        sb.from('sesiones_plan').select('id, nombre, dia').eq('archivada', false).order('orden'),
         sb.from('sesion_ejercicios').select('sesion_id, ejercicio_id, orden, series').order('orden'),
       ]);
       const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -208,7 +208,7 @@ async function ejecutar(sb: SupabaseClient, nombre: string, e: Record<string, un
       const { data: ents } = await sb.from('entrenos').select('id, fecha, sesion_id, titulo, terminado_at, notas')
         .gte('fecha', aj?.inicio ?? '1900-01-01').order('fecha', { ascending: false }).limit(ultimos);
       if (!ents?.length) return { entrenos: [] };
-      let q = sb.from('series').select('entreno_id, ejercicio_id, orden, carga, reps, nota').in('entreno_id', ents.map(x => x.id)).order('orden');
+      let q = sb.from('series').select('entreno_id, ejercicio_id, orden, carga, reps, nota').in('entreno_id', ents.map(x => x.id)).neq('tipo', 'calentamiento').order('orden');
       if (e.ejercicio_id) q = q.eq('ejercicio_id', e.ejercicio_id as string);
       const { data: series } = await q;
       return {

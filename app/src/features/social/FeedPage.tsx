@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icono } from '../../shared/ui/Icono';
 import { Cargando, Fallo, Pantalla } from '../../shared/ui/ui';
-import { useComentar, useComentarios, useEntrenosPerfil, useFeed, useGuardarPerfil, useMegusta, usePerfil, usePersonas, usePublicarEntreno, useRelacionesSocial, useSeguir, type Modo, type PersonaSocial, type PerfilSocial, type Post } from './api';
+import { useComentar, useComentarios, useEntrenosPerfil, useFeed, useGuardarPerfil, useMegusta, usePerfil, usePersonas, usePropiosParaCompartir, usePublicarEntreno, useRelacionesSocial, useSeguir, type Modo, type PersonaSocial, type PerfilSocial, type Post } from './api';
 import './social.css';
 
 export default function FeedPage() {
@@ -18,7 +18,7 @@ export default function FeedPage() {
   const existeEnDescubrir = descubrir.data?.some(p => p.id === hiloInicial) ?? false;
   const modoVisible = hiloInicial && existeEnDescubrir && !existeEnSiguiendo ? 'descubrir' : modo;
   const feed = modoVisible === 'siguiendo' ? siguiendo : descubrir;
-  const propios = siguiendo;
+  const propios = usePropiosParaCompartir(publicar);
   const perfil = usePerfil();
   const personas = usePersonas(modoVisible === 'personas');
   const relaciones = useRelacionesSocial(modoVisible === 'personas' || abrirMiPerfil);

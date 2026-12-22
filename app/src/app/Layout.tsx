@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { Icono } from '../shared/ui/Icono';
 import './layout.css';
 
@@ -24,6 +24,8 @@ const TABS_DER: { to: string; label: string; end?: boolean; icono: ReactNode }[]
 
 export default function Layout() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const enEntrenar = location.pathname.startsWith('/entrenar');
   return (
     <>
       <Outlet />
@@ -33,7 +35,7 @@ export default function Layout() {
             {t.icono}<span>{t.label}</span>
           </NavLink>
         ))}
-        <button type="button" className="dock-go" aria-label="Entrenar" onClick={() => navigate('/')}>
+        <button type="button" className={`dock-go${enEntrenar ? ' activo' : ''}`} aria-label="Entrenar" aria-current={enEntrenar ? 'page' : undefined} onClick={() => navigate('/entrenar')}>
           <Icono nombre="entrenar" tamano="principal" /><b className="dock-go-label">Entrenar</b>
         </button>
         {TABS_DER.map(t => (

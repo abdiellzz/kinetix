@@ -91,3 +91,6 @@
   .dock-tab,.dock-tab span,.dock-go { transition: none; }
   .dock-tab:active { transform: none; }
 }
+
+.dock-go.activo { box-shadow: 0 0 0 4px var(--dock-blue-soft); }
+.dock-go-label { bottom: -15px; }

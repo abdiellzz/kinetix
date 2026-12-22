@@ -117,42 +117,90 @@ export type Database = {
         Row: {
           activo: boolean
           carga: number | null
+          equipo: string | null
           id: string
+          musculos_principal: string[]
+          musculos_secundarios: string[]
           nombre: string
           nota: string | null
           paso: number
           reps_max: number
           reps_min: number
           series: number
+          tipo_medida: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           activo?: boolean
           carga?: number | null
+          equipo?: string | null
           id: string
+          musculos_principal?: string[]
+          musculos_secundarios?: string[]
           nombre: string
           nota?: string | null
           paso?: number
           reps_max: number
           reps_min: number
           series: number
+          tipo_medida?: string
           user_id?: string
         }
         Update: {
           activo?: boolean
           carga?: number | null
+          equipo?: string | null
           id?: string
+          musculos_principal?: string[]
+          musculos_secundarios?: string[]
           nombre?: string
           nota?: string | null
           paso?: number
           reps_max?: number
           reps_min?: number
           series?: number
+          tipo_medida?: string
           user_id?: string
         }
         Relationships: []
       }
+      entreno_notas: {
+        Row: {
+          actualizado_at: string
+          ejercicio_id: string
+          entreno_id: string
+          id: string
+          texto: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado_at?: string
+          ejercicio_id?: string
+          entreno_id: string
+          id?: string
+          texto: string
+          user_id?: string
+        }
+        Update: {
+          actualizado_at?: string
+          ejercicio_id?: string
+          entreno_id?: string
+          id?: string
+          texto?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entreno_notas_entreno_id_fkey"
+            columns: ["entreno_id"]
+            isOneToOne: false
+            referencedRelation: "entrenos"
+            referencedColumns: ["id"]
+          },
+        ]
+      },
       entrenos: {
         Row: {
           ejercicios: string[] | null
@@ -162,6 +210,7 @@ export type Database = {
           nota: string | null
           notas: NonNullable<Json>
           origen: string
+          prescripcion: Json | null
           publico: boolean
           sesion_id: string | null
           terminado_at: string | null
@@ -177,6 +226,7 @@ export type Database = {
           nota?: string | null
           notas?: NonNullable<Json>
           origen?: string
+          prescripcion?: Json | null
           publico?: boolean
           sesion_id?: string | null
           terminado_at?: string | null
@@ -191,6 +241,7 @@ export type Database = {
           nota?: string | null
           notas?: NonNullable<Json>
           origen?: string
+          prescripcion?: Json | null
           publico?: boolean
           sesion_id?: string | null
           terminado_at?: string | null
@@ -199,12 +250,12 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "entrenos_user_id_sesion_id_fkey"
-            columns: ["user_id", "sesion_id"]
-            isOneToOne: false
-            referencedRelation: "sesiones_plan"
-            referencedColumns: ["user_id", "id"]
-          },
+                      foreignKeyName: "entrenos_user_id_sesion_id_fkey"
+                      columns: ["user_id", "sesion_id"]
+                      isOneToOne: false
+                      referencedRelation: "sesiones_plan"
+                      referencedColumns: ["user_id", "id"]
+                    },
         ]
       }
       mediciones: {
@@ -400,6 +451,51 @@ export type Database = {
         }
         Relationships: []
       }
+      rutina_series: {
+        Row: {
+          carga: number | null
+          descanso_seg: number | null
+          id: string
+          linea_id: string
+          orden: number
+          reps_max: number | null
+          reps_min: number | null
+          tipo: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          carga?: number | null
+          descanso_seg?: number | null
+          id?: string
+          linea_id: string
+          orden: number
+          reps_max?: number | null
+          reps_min?: number | null
+          tipo?: string
+          user_id?: string
+        }
+        Update: {
+          carga?: number | null
+          descanso_seg?: number | null
+          id?: string
+          linea_id?: string
+          orden?: number
+          reps_max?: number | null
+          reps_min?: number | null
+          tipo?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rutina_series_linea_id_fkey"
+            columns: ["linea_id"]
+            isOneToOne: false
+            referencedRelation: "sesion_ejercicios"
+            referencedColumns: ["linea_id"]
+          },
+        ]
+      },
       seguidores: {
         Row: {
           creado_at: string
@@ -426,9 +522,11 @@ export type Database = {
           ejercicio_id: string
           entreno_id: string
           id: string
+          item_id: string | null
           nota: string | null
           orden: number
           reps: number
+          tipo: string
           user_id: string
         }
         ComputedFields: never
@@ -438,9 +536,11 @@ export type Database = {
           ejercicio_id: string
           entreno_id: string
           id?: string
+          item_id?: string | null
           nota?: string | null
           orden: number
           reps: number
+          tipo?: string
           user_id?: string
         }
         Update: {
@@ -449,88 +549,138 @@ export type Database = {
           ejercicio_id?: string
           entreno_id?: string
           id?: string
+          item_id?: string | null
           nota?: string | null
           orden?: number
           reps?: number
+          tipo?: string
           user_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "series_entreno_id_fkey"
-            columns: ["entreno_id"]
-            isOneToOne: false
-            referencedRelation: "entrenos"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "series_user_id_ejercicio_id_fkey"
-            columns: ["user_id", "ejercicio_id"]
-            isOneToOne: false
-            referencedRelation: "ejercicios"
-            referencedColumns: ["user_id", "id"]
-          },
+                      foreignKeyName: "series_entreno_id_fkey"
+                      columns: ["entreno_id"]
+                      isOneToOne: false
+                      referencedRelation: "entrenos"
+                      referencedColumns: ["id"]
+                    },
+                    {
+                      foreignKeyName: "series_user_id_ejercicio_id_fkey"
+                      columns: ["user_id", "ejercicio_id"]
+                      isOneToOne: false
+                      referencedRelation: "ejercicios"
+                      referencedColumns: ["user_id", "id"]
+                    },
         ]
       }
       sesion_ejercicios: {
         Row: {
+          carga: number | null
+          descanso_seg: number | null
           ejercicio_id: string
+          linea_id: string
+          nota: string | null
           orden: number
+          paso: number | null
+          reps_max: number | null
+          reps_min: number | null
           series: number | null
           sesion_id: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          carga?: number | null
+          descanso_seg?: number | null
           ejercicio_id: string
+          linea_id?: string
+          nota?: string | null
           orden: number
+          paso?: number | null
+          reps_max?: number | null
+          reps_min?: number | null
           series?: number | null
           sesion_id: string
           user_id?: string
         }
         Update: {
+          carga?: number | null
+          descanso_seg?: number | null
           ejercicio_id?: string
+          linea_id?: string
+          nota?: string | null
           orden?: number
+          paso?: number | null
+          reps_max?: number | null
+          reps_min?: number | null
           series?: number | null
           sesion_id?: string
           user_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "sesion_ejercicios_user_id_ejercicio_id_fkey"
-            columns: ["user_id", "ejercicio_id"]
-            isOneToOne: false
-            referencedRelation: "ejercicios"
-            referencedColumns: ["user_id", "id"]
-          },
-          {
-            foreignKeyName: "sesion_ejercicios_user_id_sesion_id_fkey"
-            columns: ["user_id", "sesion_id"]
-            isOneToOne: false
-            referencedRelation: "sesiones_plan"
-            referencedColumns: ["user_id", "id"]
-          },
+                      foreignKeyName: "sesion_ejercicios_user_id_ejercicio_id_fkey"
+                      columns: ["user_id", "ejercicio_id"]
+                      isOneToOne: false
+                      referencedRelation: "ejercicios"
+                      referencedColumns: ["user_id", "id"]
+                    },
+                    {
+                      foreignKeyName: "sesion_ejercicios_user_id_sesion_id_fkey"
+                      columns: ["user_id", "sesion_id"]
+                      isOneToOne: false
+                      referencedRelation: "sesiones_plan"
+                      referencedColumns: ["user_id", "id"]
+                    },
         ]
       }
       sesiones_plan: {
         Row: {
+          archivada: boolean
+          carpeta: string | null
+          descanso_defecto_seg: number
           dia: number | null
+          dias: number[] | null
+          equipo: string | null
+          favorita: boolean
           id: string
+          modo_progresion: string
           nombre: string
+          nota: string | null
+          objetivo: string | null
           orden: number
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          archivada?: boolean
+          carpeta?: string | null
+          descanso_defecto_seg?: number
           dia?: number | null
+          dias?: number[] | null
+          equipo?: string | null
+          favorita?: boolean
           id: string
+          modo_progresion?: string
           nombre: string
+          nota?: string | null
+          objetivo?: string | null
           orden: number
           user_id?: string
         }
         Update: {
+          archivada?: boolean
+          carpeta?: string | null
+          descanso_defecto_seg?: number
           dia?: number | null
+          dias?: number[] | null
+          equipo?: string | null
+          favorita?: boolean
           id?: string
+          modo_progresion?: string
           nombre?: string
+          nota?: string | null
+          objetivo?: string | null
           orden?: number
           user_id?: string
         }
@@ -541,7 +691,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      guardar_rutina: {
+        Args: { p_rutina: Json }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
