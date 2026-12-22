@@ -25,7 +25,7 @@
   --pf-secundario: light-dark(#2563eb, #7dd3fc);
   --pf-guia: light-dark(#7d8794, #9aa3b0);
 }
-.pf-figura { position:relative; background:radial-gradient(closest-side at 50% 40%, color-mix(in oklab, var(--azul) 15%, transparent), transparent); }
+.pf-figura { position:relative; }
 .pf-svg {
   --pf-silueta: light-dark(#e4e7ec, #171e29);
   --pf-rostro: light-dark(#eceef2, #202731);
@@ -46,11 +46,11 @@
 .pf-m.n2 { fill:var(--pf-n2); }
 .pf-m.n3 { fill:var(--pf-n3); }
 .pf-m.n4 { fill:var(--pf-n4); }
-.pf-m.sel { stroke:light-dark(#111827, #ffffff); stroke-width:3; filter:drop-shadow(0 0 6px var(--azul)); }
+.pf-m.sel { stroke:light-dark(#111827, #ffffff); stroke-width:3; }
 .pf-m:focus { outline:none; }
 .pf-m.atenuado { opacity:.85; }
 /* Al tocar un ejercicio del menú se iluminan sus músculos principal y secundarios en la figura. */
-.pf-m.principal { fill:var(--azul); filter:drop-shadow(0 0 6px var(--azul)); }
+.pf-m.principal { fill:var(--azul); }
 .pf-m.secundario { fill:var(--pf-secundario); }
 .pf-m.fuera { fill:var(--pf-reposo); opacity:.55; }
 .pf-clave i.principal { background:var(--azul); }
