@@ -81,12 +81,11 @@
 .pf-clave i { width:8px; height:8px; flex:none; border-radius:50%; }
 .pf-tenue { color:var(--tenue); }
 .pf-etiqueta .pf-tenue { font-size:11px; }
-.pf-eyebrow { color:var(--tenue); font-size:10px; font-weight:600; letter-spacing:.14em; }
-
 /* Rango «Despertar»: usa su propio metal y su tipografía; los niveles del cuerpo usan su escala cromática. */
 .pf-columna,.pf-rangos { --pf-cinzel: 'Cinzel', Georgia, serif; --pf-mono: 'JetBrains Mono', ui-monospace, monospace; }
 .pf-rango { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; padding:0; text-align:center; }
-.pf-rango img { display:block; width:100%; height:118px; margin-top:12px; object-fit:contain; }
+.pf-rango img.pf-emblema { display:block; width:100%; height:118px; margin-top:14px; object-fit:contain; }
+.pf-logo-rango { display:block; width:100%; max-width:160px; height:auto; margin:0; object-fit:contain; }
 .pf-rango b { margin-top:12px; font:600 16px/1.2 var(--pf-cinzel); letter-spacing:.06em; text-transform:uppercase; }
 .pf-lema { margin-top:3px; color:var(--tenue); font-size:12px; line-height:1.4; }
 .pf-escalera { display:flex; gap:3px; width:100%; margin-top:16px; }
@@ -149,5 +148,9 @@
 
 @media (prefers-color-scheme: dark) {
   .pf-menu li button img { filter:invert(1) contrast(1.3); mix-blend-mode:screen; }
+}
+@media (prefers-color-scheme: light) {
+  /* Las letras del logo son plateadas: en claro se oscurecen conservando su forma exacta. */
+  .pf-logo-rango { filter:brightness(0) opacity(.84); }
 }
 @media (prefers-reduced-motion:reduce) { .pf-m { transition:none; } .pf-menu { animation:none; } }

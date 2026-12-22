@@ -102,7 +102,10 @@ describe('Perfil V2 con rangos «Despertar» y mapa táctil', () => {
     expect(menuEjercicios(contenedor)).toBeNull();
     expect(contenedor.querySelector('.pf-menu')).toBeNull();
     const rango = contenedor.querySelector('.pf-rango')!;
-    expect(rango.textContent).toContain('RANGO GENERAL');
+    expect(rango.textContent).not.toContain('RANGO GENERAL');
+    const logoRango = rango.querySelector('img.pf-logo-rango')!;
+    expect(logoRango.getAttribute('src')).toBe('/rangos/logo-rango.png');
+    expect(logoRango.getAttribute('alt')).toBe('Rango general');
     expect(rango.getAttribute('aria-expanded')).toBe('false');
     expect(contenedor.querySelector('.pf-pista')?.textContent).toBe('Toca un músculo para ver sus ejercicios.');
 
