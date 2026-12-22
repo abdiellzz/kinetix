@@ -28,6 +28,8 @@
 .metas { margin: 0; padding-left: 20px; font-size: 14.5px; }
 .hito.pasado { opacity: .55; }
 
+.chip-con-icono { display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease; }
+
 .memoria-form { display: grid; gap: 10px; }
 .memoria-form textarea { width: 100%; resize: vertical; }
 .memoria-form .boton { justify-self: end; }

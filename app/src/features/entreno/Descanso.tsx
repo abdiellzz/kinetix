@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Icono } from '../../shared/ui/Icono';
 
 // Cronómetro de descanso desde la última serie, fijo sobre la barra de navegación.
 export default function Descanso({ series, terminar }: { series: number; terminar: () => void }) {
@@ -20,7 +21,10 @@ export default function Descanso({ series, terminar }: { series: number; termina
   const s = Math.max(0, Math.floor((ahora - desde) / 1000));
   return (
     <div className="descanso">
-      <span>{series ? <>Descanso <b>{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}</b></> : 'Sin series aún'}</span>
+      <span className="descanso-estado">
+        <Icono nombre="descanso" tamano="secundario" tono="inactivo" />
+        <span>{series ? <>Descanso <b>{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}</b></> : 'Sin series aún'}</span>
+      </span>
       <button className="boton primario" onClick={terminar} disabled={!series}>Terminar</button>
     </div>
   );

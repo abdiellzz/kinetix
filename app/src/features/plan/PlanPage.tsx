@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router';
+import { Icono } from '../../shared/ui/Icono';
 import { Pantalla } from '../../shared/ui/ui';
 import Entreno from './Entreno';
 import Nutricion from './Nutricion';
@@ -23,7 +24,14 @@ export default function PlanPage() {
     <Pantalla titulo="Plan">
       <nav className="chips" aria-label="Sección del plan">
         {SECCIONES.map(s => (
-          <button key={s.id} className={s.id === actual.id ? 'chip sel' : 'chip'} onClick={() => setParams({ s: s.id }, { replace: true })}>{s.txt}</button>
+          <button
+            key={s.id}
+            className={`${s.id === actual.id ? 'chip sel' : 'chip'}${s.id === 'metas' ? ' chip-con-icono icono-btn' : ''}`}
+            onClick={() => setParams({ s: s.id }, { replace: true })}
+          >
+            {s.id === 'metas' && <Icono nombre="misiones" tamano="secundario" tono={s.id === actual.id ? 'heredar' : 'inactivo'} />}
+            {s.txt}
+          </button>
         ))}
       </nav>
       <actual.C />

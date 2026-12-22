@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Icono } from '../../shared/ui/Icono';
 import { Cargando, Fallo, Pantalla } from '../../shared/ui/ui';
 import { useComentar, useComentarios, useEntrenosPerfil, useFeed, useGuardarPerfil, useMegusta, usePerfil, usePersonas, usePublicarEntreno, useRelacionesSocial, useSeguir, type Modo, type PersonaSocial, type PerfilSocial, type Post } from './api';
 import './social.css';
@@ -103,7 +104,7 @@ function Entrada({ post, hiloInicial, abrirPerfil, avisar }: { post: Post; hiloI
       </header>
       <h2 className="feed-workout">{post.titulo}</h2>
       {post.nota && <p className="feed-caption">{post.nota}</p>}
-      <div className="feed-meta"><span>{post.minutos ?? '—'} min</span><span>{ejercicios.length} ejercicios</span><span>Racha de {post.racha} días</span></div>
+      <div className="feed-meta"><span>{post.minutos ?? '—'} min</span><span>{ejercicios.length} ejercicios</span><span className="feed-racha"><Icono nombre="racha" tamano="compacto" tono="inactivo" />Racha de {post.racha} días</span></div>
       <div className="feed-ejercicios">
         {ejercicios.map((id, i) => {
           return <Ejercicio key={`${id}-${i}`} id={id} series={seriesPorEjercicio.get(id) ?? []} />;
