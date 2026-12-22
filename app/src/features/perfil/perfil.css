@@ -92,6 +92,10 @@
 .pf-escalera i { flex:1; height:4px; border-radius:2px; background:var(--linea); }
 .pf-rango-datos { display:flex; justify-content:space-between; width:100%; margin-top:7px; color:var(--tenue); font:400 11px/1.3 var(--pf-mono); }
 .pf-siguiente { width:100%; margin-top:3px; color:var(--tenue); font-size:11px; line-height:1.35; text-align:left; }
+.pf-siguiente-val { display:flex; align-items:center; gap:5px; width:100%; }
+.pf-siguiente-val > span { flex:1; min-width:0; }
+.pf-avance-val { display:inline-flex; align-items:center; gap:3px; }
+.pf-menu-cab h2.pf-rangos-tit { display:inline-flex; align-items:center; gap:8px; }
 .pf-rango-mini { position:absolute; left:0; right:0; top:0; display:flex; align-items:center; gap:8px; }
 .pf-rango-mini img { width:36px; height:36px; flex:none; object-fit:contain; }
 .pf-rango-mini b { display:block; font:600 11px/1.2 var(--pf-cinzel); letter-spacing:.06em; text-transform:uppercase; }

@@ -1,0 +1,33 @@
+/* Set de iconos Kinetix: fondo transparente, trazo fino uniforme 1.8 y currentColor. */
+.kx-icono {
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: transparent;
+  transition: color 180ms ease, transform 180ms ease;
+}
+.kx-icono.kx-ico-inactivo { color: #8B95A5; }
+.kx-icono.kx-ico-activo { color: var(--azul, #6b9bf8); }
+
+/* Botones contenedores de icono sin transform propio: presión al tocarlos.
+   .dock-go conserva su propio .dock-go:active (scale .93) definido en layout.css. */
+.icono-btn:active:not(:disabled) { transform: scale(0.95); }
+
+/* Indicador de ascenso: pequeño impulso vertical solo cuando el usuario sube de verdad. */
+.kx-ascenso-anim { animation: kx-ascenso-sube 480ms cubic-bezier(.22, .8, .3, 1) 1; }
+@keyframes kx-ascenso-sube {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-3.5px); }
+  100% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kx-icono, .icono-btn { transition: none !important; }
+  .icono-btn:active:not(:disabled) { transform: none !important; }
+  .kx-ascenso-anim { animation: none !important; }
+}

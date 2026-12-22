@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { NavLink } from 'react-router';
 import { useHistorial, usePlan } from '../../datos/plan';
+import { Icono } from '../../shared/ui/Icono';
+import { useSubidaReal } from '../../shared/ui/useSubidaReal';
 import { Cargando, Fallo, Pantalla } from '../../shared/ui/ui';
 import { visualEjercicio } from '../entreno/catalogoVisual';
 import { usePerfil } from '../social/api';
@@ -55,6 +57,8 @@ export default function PerfilPage() {
   const niveles = useMemo(() => Object.fromEntries(
     MUSCULOS.map(m => [m.id, rangoMuscular(datos[m.id].puntaje30).nivel]),
   ) as Record<MusculoId, number>, [datos]);
+  const puntosEnSesion = historial.data ? puntosDeFuerza(niveles) : undefined;
+  const subePuntosRango = useSubidaReal('puntos-rango', puntosEnSesion);
   const ejercicios = useMemo(() => {
     if (!musculo) return { directos: [], indirectos: [] };
     const { directos, indirectos } = ejerciciosDeMusculo(musculo, nombres);
@@ -206,8 +210,8 @@ export default function PerfilPage() {
               <b>{estado.rango.nombre}</b>
               <span className="pf-lema">{estado.rango.lema}</span>
               <span className="pf-escalera" aria-hidden="true">{RANGOS.map((r, i) => <i key={r.nombre} style={i <= estado.indice ? { background: r.color } : undefined} />)}</span>
-              <span className="pf-rango-datos"><span>0{estado.indice + 1} / 05</span><span>{estado.siguiente ? `${estado.avance} %` : 'máx.'}</span></span>
-              <span className="pf-siguiente">{estado.siguiente ? `Faltan ${estado.faltan} pts para ${estado.siguiente.nombre}` : 'Rango más alto'}</span>
+              <span className="pf-rango-datos"><span>0{estado.indice + 1} / 05</span><span className="pf-avance-val">{estado.siguiente && <Icono nombre="ascenso" tamano="compacto" tono="inactivo" className={subePuntosRango ? 'kx-ascenso-anim' : ''} />}{estado.siguiente ? `${estado.avance} %` : 'máx.'}</span></span>
+              <span className="pf-siguiente">{estado.siguiente ? <span className="pf-siguiente-val"><Icono nombre="cristal" tamano="compacto" tono="inactivo" /><span>Faltan {estado.faltan} pts para {estado.siguiente.nombre}</span></span> : 'Rango más alto'}</span>
             </button>
           )}
         </div>
@@ -245,7 +249,7 @@ export default function PerfilPage() {
       {rangosAbiertos && !musculo && (
         <section className="pf-menu pf-rangos" aria-label="Rangos">
           <div className="pf-menu-cab">
-            <h2>Rangos</h2>
+            <h2 className="pf-rangos-tit"><Icono nombre="insignia" tamano="secundario" tono="inactivo" />Rangos</h2>
             <button type="button" onClick={() => setRangosAbiertos(false)} aria-label="Cerrar rangos"><IconoCerrar /></button>
           </div>
           <p className="pf-tenue">Cada músculo tiene su rango según su trabajo del mes. El general suma los 16: llevas {puntos} de {PUNTOS_MAXIMOS} puntos.</p>

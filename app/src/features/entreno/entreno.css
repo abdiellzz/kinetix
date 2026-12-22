@@ -41,14 +41,16 @@
 
 .agregar { width: 100%; margin-top: 6px; min-height: 48px; }
 
+/* Barra fija por encima del dock flotante (bottom 14px + alto 68px + círculo central que llega a 100px desde abajo). */
 .descanso {
-  position: fixed; z-index: 15; inset: auto 0 calc(var(--barra) + env(safe-area-inset-bottom)) 0;
+  position: fixed; z-index: 15; inset: auto 0 calc(110px + env(safe-area-inset-bottom, 0px)) 0;
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: 10px max(14px, calc((100vw - 560px) / 2 + 14px));
   background: var(--sup2); border-top: 1px solid var(--linea); color: var(--tenue);
 }
+.descanso-estado { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .descanso b { color: var(--tinta); font: 700 26px/1 var(--titular); margin-left: 6px; }
-.pantalla:has(.descanso) { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
+.pantalla:has(.descanso) { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
 
 .resumen-intro { color: var(--tenue); margin: 0 4px 12px; }
 

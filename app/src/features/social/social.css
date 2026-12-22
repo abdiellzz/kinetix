@@ -41,6 +41,7 @@
 .feed-follow.siguiendo { background:transparent; color:#8c95a8; border-color:#262c3b; }
 .feed-workout { margin:10px 0 3px; color:#e9edf5; font:400 39px/1 var(--titular),Impact,sans-serif; letter-spacing:.02em; text-transform:uppercase; }
 .feed-meta { display:flex; flex-wrap:wrap; gap:4px 13px; color:#8c95a8; font-size:12px; }
+.feed-racha { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
 .feed-ejercicios { display:grid; gap:1px; margin-top:13px; }
 .feed-row { display:flex; align-items:flex-end; justify-content:space-between; gap:8px; padding:9px 0; border-top:1px solid #262c3b; }
 .feed-ex-info { min-width:0; display:grid; }
