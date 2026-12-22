@@ -7,6 +7,9 @@ import Layout from './Layout';
 import { Cargando } from '../shared/ui/ui';
 
 const HoyPage = lazy(() => import('../features/entreno/HoyPage'));
+const EntrenarPage = lazy(() => import('../features/entreno/EntrenarPage'));
+const EditorRutinaPage = lazy(() => import('../features/entreno/EditorRutinaPage'));
+const SesionPage = lazy(() => import('../features/entreno/SesionPage'));
 const ProgresoPage = lazy(() => import('../features/progreso/ProgresoPage'));
 const EjercicioPage = lazy(() => import('../features/progreso/EjercicioPage'));
 const CoachPage = lazy(() => import('../features/coach/CoachPage'));
@@ -27,6 +30,10 @@ export const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: conCarga(HoyPage) },
+      { path: 'entrenar', element: conCarga(EntrenarPage) },
+      { path: 'entrenar/nueva', element: conCarga(EditorRutinaPage) },
+      { path: 'entrenar/editar/:rutinaId', element: conCarga(EditorRutinaPage) },
+      { path: 'entrenar/sesion/:entrenoId', element: conCarga(SesionPage) },
       { path: 'feed', element: conCarga(FeedPage) },
       { path: 'progreso', element: conCarga(ProgresoPage) },
       { path: 'progreso/:ejercicioId', element: conCarga(EjercicioPage) },

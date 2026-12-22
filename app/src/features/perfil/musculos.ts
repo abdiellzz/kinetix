@@ -82,8 +82,8 @@ export function asociacionPorNombre(nombre: string): AsociacionMuscular {
   return asociacion([]);
 }
 
-export function asociacionDeEjercicio(id: string, nombre: string): AsociacionMuscular {
-  return MUSCULOS_POR_EJERCICIO[id] ?? asociacionPorNombre(nombre);
+export function asociacionDeEjercicio(id: string, nombre: string, extra?: Record<string, AsociacionMuscular>): AsociacionMuscular {
+  return extra?.[id] ?? MUSCULOS_POR_EJERCICIO[id] ?? asociacionPorNombre(nombre);
 }
 
 // Compatibilidad para llamadas que solo necesitan la lista de zonas implicadas.
@@ -103,6 +103,7 @@ export function actividadPorMusculo(
   historial: Record<string, Registro[]>,
   nombres: Record<string, string>,
   hoy = new Date(),
+  extra?: Record<string, AsociacionMuscular>,
 ): Record<MusculoId, ActividadMuscular> {
   const salida = Object.fromEntries(MUSCULOS.map(m => [m.id, { series30: 0, seriesSecundarias30: 0, puntaje30: 0, ultima: null }])) as Record<MusculoId, ActividadMuscular>;
   const hoyIso = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
@@ -111,7 +112,7 @@ export function actividadPorMusculo(
   const desdeIso = `${limite.getFullYear()}-${String(limite.getMonth() + 1).padStart(2, '0')}-${String(limite.getDate()).padStart(2, '0')}`;
 
   for (const [id, registros] of Object.entries(historial)) {
-    const grupos = asociacionDeEjercicio(id, nombres[id] ?? id);
+    const grupos = asociacionDeEjercicio(id, nombres[id] ?? id, extra);
     for (const registro of registros) {
       if (!registro.sets.length) continue;
       for (const grupo of [...grupos.principales, ...grupos.secundarios]) {
@@ -165,11 +166,11 @@ export function actividadPorEjercicio(historial: Record<string, Registro[]>, hoy
 }
 
 // Ejercicios que trabajan un grupo: directos (principal) e indirectos (secundario, cuentan media serie).
-export function ejerciciosDeMusculo(musculo: MusculoId, nombres: Record<string, string>): { directos: string[]; indirectos: string[] } {
+export function ejerciciosDeMusculo(musculo: MusculoId, nombres: Record<string, string>, extra?: Record<string, AsociacionMuscular>): { directos: string[]; indirectos: string[] } {
   const directos: string[] = [];
   const indirectos: string[] = [];
   for (const [id, nombre] of Object.entries(nombres)) {
-    const grupos = asociacionDeEjercicio(id, nombre);
+    const grupos = asociacionDeEjercicio(id, nombre, extra);
     if (grupos.principales.includes(musculo)) directos.push(id);
     else if (grupos.secundarios.includes(musculo)) indirectos.push(id);
   }

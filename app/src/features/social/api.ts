@@ -133,16 +133,59 @@ export function useEntrenosPerfil(userId: string) {
   });
 }
 
+// Tus propios entrenos terminados (públicos o privados) para el sheet «Comparte un entreno».
+// Solo los listas tú; el feed público (useFeed) únicamente devuelve publico = true.
+export function usePropiosParaCompartir(enabled = true) {
+  return useQuery({
+    queryKey: ['feed', 'mios-para-compartir'],
+    enabled,
+    queryFn: async (): Promise<Post[]> => {
+      const yo = await uid();
+      const filas = ok(await sb.from('entrenos').select(CAMPOS)
+        .eq('user_id', yo)
+        .not('terminado_at', 'is', null)
+        .order('fecha', { ascending: false })
+        .order('iniciado_at', { ascending: false })
+        .limit(20));
+      if (!filas.length) return [];
+      const ids = filas.map(f => f.id);
+      const sr = ok(await sb.from('series')
+        .select('entreno_id, ejercicio_id, orden, carga, reps')
+        .in('entreno_id', ids)
+        .neq('tipo', 'calentamiento')
+        .order('orden'));
+      const mapa = new Map<string, { ejercicioId: string; sets: { carga: number | null; reps: number; pr: boolean }[] }[]>();
+      for (const id of ids) {
+        const agrup = new Map<string, { carga: number | null; reps: number; pr: boolean }[]>();
+        for (const s of sr.filter(x => x.entreno_id === id)) {
+          const arr = agrup.get(s.ejercicio_id) ?? [];
+          arr.push({ carga: s.carga == null ? null : Number(s.carga), reps: s.reps, pr: false });
+          agrup.set(s.ejercicio_id, arr);
+        }
+        mapa.set(id, Array.from(agrup.entries()).map(([ejercicioId, sets]) => ({ ejercicioId, sets })));
+      }
+      return filas.map(f => ({
+        id: f.id, titulo: f.titulo, fecha: f.fecha, iniciadoAt: f.iniciado_at,
+        minutos: duracionMin(f.iniciado_at, f.terminado_at),
+        ejercicios: f.ejercicios, user_id: f.user_id, usuario: 'yo', nombre: 'Tú',
+        esMio: true, seguido: false, likes: 0, liked: false, comentarios: 0,
+        publico: f.publico, nota: f.nota, racha: 1, series: mapa.get(f.id) ?? [],
+      }));
+    },
+  });
+}
+
 export function useGuardarPerfil() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (perfil: { usuario: string; nombre: string; bio: string }) => {
       const id = await uid();
-      hecho(await sb.from('perfiles').update({
+      hecho(await sb.from('perfiles').upsert({
+        user_id: id,
         usuario: perfil.usuario.trim().toLowerCase(),
         nombre: perfil.nombre.trim(),
         bio: perfil.bio.trim() || null,
-      }).eq('user_id', id));
+      }, { onConflict: 'user_id' }));
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['perfil'] });
@@ -162,15 +205,17 @@ export function useFeed(modo: Modo, enabled = true) {
       const sigo = new Set(ok(await sb.from('seguidores').select('seguido').eq('seguidor', yo)).map(r => r.seguido));
       const filas = ok(
         await sb.from('entrenos').select(CAMPOS)
+          .eq('publico', true)
           .not('terminado_at', 'is', null)
           .order('fecha', { ascending: false })
           .order('iniciado_at', { ascending: false })
           .limit(40),
       );
+      // Regla de oro: en el Feed SOLO aparecen entrenos con publico = true (privados no salen nunca).
       const base = filas.filter(f =>
-        modo === 'siguiendo'
+        f.publico && (modo === 'siguiendo'
           ? f.user_id === yo || sigo.has(f.user_id)
-          : f.publico && f.user_id !== yo && !sigo.has(f.user_id),
+          : f.user_id !== yo && !sigo.has(f.user_id)),
       );
       if (!base.length) return [];
       const ids = base.map(f => f.id);
@@ -179,7 +224,7 @@ export function useFeed(modo: Modo, enabled = true) {
         sb.from('perfiles').select('user_id, usuario, nombre').in('user_id', autores),
         sb.from('megusta').select('entreno_id, user_id').in('entreno_id', ids),
         sb.from('comentarios').select('id, entreno_id').in('entreno_id', ids),
-        sb.from('series').select('entreno_id, ejercicio_id, orden, carga, reps').in('entreno_id', ids).order('orden'),
+        sb.from('series').select('entreno_id, ejercicio_id, orden, carga, reps').in('entreno_id', ids).neq('tipo', 'calentamiento').order('orden'),
       ]);
       const perfiles = new Map(ok(pf).map(p => [p.user_id, p] as const));
       const likes = ok(lk);

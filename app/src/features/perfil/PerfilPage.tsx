@@ -52,7 +52,7 @@ export default function PerfilPage() {
     const registros = historial.data?.porEjercicio ?? {};
     return Object.fromEntries(Object.entries(plan.data?.catalogo ?? {}).filter(([id, e]) => e.activo || registros[id]).map(([id, e]) => [id, e.nombre]));
   }, [plan.data, historial.data]);
-  const datos = useMemo(() => actividadPorMusculo(historial.data?.porEjercicio ?? {}, nombres), [historial.data, nombres]);
+  const datos = useMemo(() => actividadPorMusculo(historial.data?.porEjercicio ?? {}, nombres, undefined, plan.data?.asociaciones), [historial.data, nombres, plan.data?.asociaciones]);
   const porEjercicio = useMemo(() => actividadPorEjercicio(historial.data?.porEjercicio ?? {}), [historial.data]);
   const niveles = useMemo(() => Object.fromEntries(
     MUSCULOS.map(m => [m.id, rangoMuscular(datos[m.id].puntaje30).nivel]),
@@ -61,10 +61,10 @@ export default function PerfilPage() {
   const subePuntosRango = useSubidaReal('puntos-rango', puntosEnSesion);
   const ejercicios = useMemo(() => {
     if (!musculo) return { directos: [], indirectos: [] };
-    const { directos, indirectos } = ejerciciosDeMusculo(musculo, nombres);
+    const { directos, indirectos } = ejerciciosDeMusculo(musculo, nombres, plan.data?.asociaciones);
     const porSeries = (a: string, b: string) => (porEjercicio[b]?.series30 ?? 0) - (porEjercicio[a]?.series30 ?? 0) || (nombres[a] ?? a).localeCompare(nombres[b] ?? b, 'es');
     return { directos: directos.sort(porSeries), indirectos: indirectos.sort(porSeries) };
-  }, [musculo, nombres, porEjercicio]);
+  }, [musculo, nombres, porEjercicio, plan.data?.asociaciones]);
 
   // Al abrir un panel la pantalla sube lo justo: la figura queda arriba y el panel asoma debajo.
   const hayPanel = !!musculo || rangosAbiertos;
@@ -106,7 +106,7 @@ export default function PerfilPage() {
   const nombre = perfil.data?.nombre || 'Atleta';
   const puntos = puntosDeFuerza(niveles);
   const estado = rangoDespertar(puntos);
-  const activo = ejercicio ? asociacionDeEjercicio(ejercicio, nombres[ejercicio] ?? ejercicio) : null;
+  const activo = ejercicio ? asociacionDeEjercicio(ejercicio, nombres[ejercicio] ?? ejercicio, plan.data?.asociaciones) : null;
   const enVista = (id: MusculoId) => ZONAS[vista].includes(id);
   // La guía va del músculo a su etiqueta, como en una lámina de anatomía.
   const ancla = activo ? activo.principales.find(enVista) : musculo && enVista(musculo) ? musculo : undefined;
@@ -128,7 +128,7 @@ export default function PerfilPage() {
   const verEjercicio = (id: string) => {
     if (id === ejercicio) { setEjercicio(null); return; }
     setEjercicio(id);
-    const grupos = asociacionDeEjercicio(id, nombres[id] ?? id);
+    const grupos = asociacionDeEjercicio(id, nombres[id] ?? id, plan.data?.asociaciones);
     if (!grupos.principales.some(enVista)) setVista(otraVista(vista));
   };
 
