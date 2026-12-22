@@ -201,8 +201,8 @@ export default function PerfilPage() {
             </>
           ) : (
             <button type="button" className="pf-rango" onClick={() => setRangosAbiertos(!rangosAbiertos)} aria-expanded={rangosAbiertos}>
-              <span className="pf-eyebrow">RANGO GENERAL</span>
-              <img src={emblemaDeRango(estado.indice)} alt={`Emblema del rango ${estado.rango.nombre}`} />
+              <img className="pf-logo-rango" src="/rangos/logo-rango.png" alt="Rango general" />
+              <img className="pf-emblema" src={emblemaDeRango(estado.indice)} alt={`Emblema del rango ${estado.rango.nombre}`} />
               <b>{estado.rango.nombre}</b>
               <span className="pf-lema">{estado.rango.lema}</span>
               <span className="pf-escalera" aria-hidden="true">{RANGOS.map((r, i) => <i key={r.nombre} style={i <= estado.indice ? { background: r.color } : undefined} />)}</span>
