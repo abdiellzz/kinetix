@@ -1,6 +1,6 @@
 // Chat con el coach: historial guardado en Supabase y envío por la Edge Function "coach" (SSE).
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { hecho, ok, sb, type JsonDoc } from '../../shared/api/supabase';
+import { hecho, ok, sb } from '../../shared/api/supabase';
 
 export type Bloque =
   | { type: 'text'; text: string }
@@ -32,8 +32,13 @@ export function useRefrescarChat() {
 }
 
 export async function marcarDecision(mensaje: Mensaje, toolUseId: string, decision: 'aplicada' | 'descartada') {
+  const r = await sb.rpc('decidir_mensaje', { p_mensaje_id: mensaje.id, p_tool_use_id: toolUseId, p_decision: decision });
+  if (r.error?.code !== 'PGRST202') return hecho(r);
+  // Antes de la migración 0018 se actualizan solo las decisiones propias.
+  const { data } = await sb.auth.getUser();
+  if (!data.user) throw new Error('Sin sesión.');
   const decisiones = { ...mensaje.decisiones, [toolUseId]: decision };
-  hecho(await sb.from('mensajes').update({ decisiones: decisiones as unknown as JsonDoc }).eq('id', mensaje.id));
+  hecho(await sb.from('mensajes').update({ decisiones }).eq('id', mensaje.id).eq('user_id', data.user.id));
 }
 
 export type Evento =
@@ -60,6 +65,7 @@ export async function enviar(texto: string, conversacionId: string | null, hoy: 
   });
   if (r.status === 503) throw new CoachApagado((await r.json()).mensaje);
   if (r.status === 404) throw new CoachApagado('La función del coach todavía no está publicada en Supabase.');
+  if (r.status === 403) throw new Error((await r.json()).mensaje ?? 'Tu cuenta no tiene acceso al coach.');
   if (!r.ok || !r.body) throw new Error(`El coach respondió ${r.status}`);
 
   const lector = r.body.pipeThrough(new TextDecoderStream()).getReader();

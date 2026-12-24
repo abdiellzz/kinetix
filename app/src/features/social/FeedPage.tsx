@@ -4,6 +4,9 @@ import { Cargando, Fallo, Pantalla } from '../../shared/ui/ui';
 import { useComentar, useComentarios, useEntrenosPerfil, useFeed, useGuardarPerfil, useMegusta, usePerfil, usePersonas, usePropiosParaCompartir, usePublicarEntreno, useRelacionesSocial, useSeguir, type Modo, type PersonaSocial, type PerfilSocial, type Post } from './api';
 import './social.css';
 
+const MAX_EJERCICIOS_FEED = 30;
+const MAX_SERIES_POR_EJERCICIO_FEED = 30;
+
 export default function FeedPage() {
   const [modo, setModo] = useState<Modo | 'personas'>('descubrir');
   const [publicar, setPublicar] = useState(false);
@@ -89,7 +92,7 @@ function Entrada({ post, hiloInicial, abrirPerfil, avisar }: { post: Post; hiloI
   useEffect(() => { if (abierto && hiloInicial) articleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [abierto, hiloInicial]);
   const megusta = useMegusta();
   const seguir = useSeguir();
-  const ejercicios = post.ejercicios ?? post.series.map(e => e.ejercicioId);
+  const ejercicios = (post.ejercicios ?? post.series.map(e => e.ejercicioId)).slice(0, MAX_EJERCICIOS_FEED);
   const seriesPorEjercicio = new Map(post.series.map(e => [e.ejercicioId, e.sets]));
   return (
     <article className={`feed-entry ${abierto ? 'hilo-abierto' : ''}`} ref={articleRef}>
@@ -107,7 +110,7 @@ function Entrada({ post, hiloInicial, abrirPerfil, avisar }: { post: Post; hiloI
       <div className="feed-meta"><span>{post.minutos ?? '—'} min</span><span>{ejercicios.length} ejercicios</span><span className="feed-racha"><Icono nombre="racha" tamano="compacto" tono="inactivo" />Racha de {post.racha} días</span></div>
       <div className="feed-ejercicios">
         {ejercicios.map((id, i) => {
-          return <Ejercicio key={`${id}-${i}`} id={id} series={seriesPorEjercicio.get(id) ?? []} />;
+          return <Ejercicio key={`${id}-${i}`} id={id} series={(seriesPorEjercicio.get(id) ?? []).slice(0, MAX_SERIES_POR_EJERCICIO_FEED)} />;
         })}
       </div>
       <div className="feed-acciones">

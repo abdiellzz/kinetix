@@ -71,18 +71,26 @@ function idsUnicos(items: { ejercicioId: string }[]): string[] {
 
 async function cargarSesion(id: string): Promise<SesionData | null> {
   const { data: authData } = await sb.auth.getUser();
-  let q = sb.from('entrenos')
-    .select('id, fecha, sesion_id, titulo, iniciado_at, terminado_at, publico, nota, ejercicios, prescripcion')
-    .eq('id', id);
-  if (authData?.user?.id) q = q.eq('user_id', authData.user.id);
+  const propietario = authData.user?.id;
+  if (!propietario) throw new Error('Sin sesión.');
+  const q = sb.from('entrenos')
+    .select('id, fecha, sesion_id, titulo, iniciado_at, terminado_at, publico, nota, ejercicios')
+    .eq('id', id).eq('user_id', propietario);
   const { data: fila, error } = await q.maybeSingle();
   if (error) throw new Error(error.message);
   if (!fila) return null;
 
-  const [rs, rn] = await Promise.all([
+  const [rs, rn, rp] = await Promise.all([
     sb.from('series').select('id, ejercicio_id, item_id, orden, carga, reps, tipo').eq('entreno_id', id).order('orden'),
     sb.from('entreno_notas').select('ejercicio_id, texto').eq('entreno_id', id),
+    sb.rpc('obtener_prescripcion_entreno', { p_entreno_id: id }),
   ]);
+  let prescripcion = rp.data;
+  if (rp.error?.code === 'PGRST202') {
+    // Antes de la migración 0017, consultar exclusivamente la sesión propia.
+    prescripcion = ok(await sb.from('entrenos').select('prescripcion')
+      .eq('id', id).eq('user_id', propietario).single()).prescripcion;
+  } else if (rp.error) throw new Error(rp.error.message);
   const series = ok(rs).map(s => ({
     id: s.id, ejercicio_id: s.ejercicio_id, item_id: s.item_id, orden: s.orden, carga: num(s.carga), reps: s.reps,
     tipo: (['calentamiento', 'normal', 'fallo', 'descenso'].includes(s.tipo) ? s.tipo : 'normal') as TipoSerie,
@@ -94,7 +102,7 @@ async function cargarSesion(id: string): Promise<SesionData | null> {
     else notas[n.ejercicio_id] = n.texto;
   }
 
-  let items = itemsValidosDesdeJson(fila.prescripcion);
+  let items = itemsValidosDesdeJson(prescripcion);
   if (!items) {
     const base = (fila.ejercicios ?? []).length ? fila.ejercicios ?? [] : [];
     const ordenIds = [...base];

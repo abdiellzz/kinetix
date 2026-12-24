@@ -5,8 +5,11 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // Prototipo accesible desde el preview del entorno (host externo).
-  server: { host: true, allowedHosts: true },
+  // El servidor de desarrollo es local y solo acepta hosts de loopback.
+  server: {
+    host: '127.0.0.1',
+    allowedHosts: ['127.0.0.1', 'localhost'],
+  },
   test: {
     // createClient se ejecuta al importar módulos: en tests basta un dummy.
     env: {

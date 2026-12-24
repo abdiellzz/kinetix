@@ -10,9 +10,17 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.20.0';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 const MODELO = 'claude-sonnet-5-5';
-const MAX_VUELTAS = 8;
+const MAX_VUELTAS = 4;
+const MAX_TOKENS_SALIDA = 2048;
 const MAX_TEXTO = 4000;
 const MAX_HISTORIAL = 40;
+const MAX_MENSAJES_PROVEEDOR = 64;
+const MAX_HISTORIAL_BYTES = 128_000;
+const MAX_BLOQUES_MENSAJE = 64;
+const MAX_TEXTO_BLOQUE = 64_000;
+const MAX_ENTRADA_HERRAMIENTA_BYTES = 16_000;
+const MAX_ID_HERRAMIENTA = 200;
+const MARGEN_UNIDADES = 1024;
 
 // Solo tu despliegue puede llamar la función desde el navegador (la anon key es pública).
 const ORIGENES = (Deno.env.get('ORIGENES_PERMITIDOS') ?? '').split(',').map(s => s.trim()).filter(Boolean);
@@ -28,8 +36,10 @@ function cors(req: Request) {
   return { ...CORS, 'Access-Control-Allow-Origin': origen && ORIGENES.includes(origen) ? origen : CORS['Access-Control-Allow-Origin'] };
 }
 
-type Msg = Anthropic.Beta.Messages.BetaMessageParam;
+type Msg = Exclude<Anthropic.Beta.Messages.BetaMessageParam, { role: 'system' }>;
 type Tool = Anthropic.Beta.Messages.BetaTool;
+
+class ErrorControlCoach extends Error {}
 
 const SISTEMA = `Eres el coach de Kinetix AI, la app de entrenamiento de un único usuario: Jalid, estudiante en Chiriquí, Panamá, en un protocolo de hipertrofia.
 
@@ -158,6 +168,159 @@ const HERRAMIENTAS: Tool[] = [
 
 const PROPUESTAS = new Set(['proponer_cambio_ejercicio', 'proponer_peso', 'proponer_cambio_documento', 'proponer_memoria', 'proponer_olvidar']);
 
+const NOMBRES_HERRAMIENTA = new Set(HERRAMIENTAS.map(h => h.name));
+const CODIFICADOR = new TextEncoder();
+
+type MensajeDesconocido = { role: unknown; content: unknown };
+type BloquesValidados = { toolUseIds: string[]; toolResultIds: string[] };
+type HistoriaValidada = { ok: true; historia: Msg[] } | { ok: false; motivo: string };
+
+function esRegistro(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function soloClaves(v: Record<string, unknown>, permitidas: string[]): boolean {
+  return Object.keys(v).every(k => permitidas.includes(k));
+}
+
+function bytesJson(v: unknown): number {
+  try {
+    const serializado = JSON.stringify(v);
+    return typeof serializado === 'string' ? CODIFICADOR.encode(serializado).byteLength : Number.POSITIVE_INFINITY;
+  } catch {
+    return Number.POSITIVE_INFINITY;
+  }
+}
+
+function idHerramientaValido(v: unknown): v is string {
+  return typeof v === 'string' && v.length <= MAX_ID_HERRAMIENTA && /^[A-Za-z0-9_-]+$/.test(v);
+}
+
+function validarBloques(role: 'user' | 'assistant', content: unknown, idsVistos: Set<string>): BloquesValidados | string {
+  if (!Array.isArray(content) || content.length === 0 || content.length > MAX_BLOQUES_MENSAJE) return 'cantidad de bloques inválida';
+
+  const toolUseIds: string[] = [];
+  const toolResultIds: string[] = [];
+  let tieneTexto = false;
+
+  for (const bloque of content) {
+    if (!esRegistro(bloque) || typeof bloque.type !== 'string') return 'bloque sin tipo válido';
+    switch (bloque.type) {
+      case 'text':
+        if (!soloClaves(bloque, ['type', 'text']) || typeof bloque.text !== 'string' || bloque.text.length > MAX_TEXTO_BLOQUE) return 'bloque de texto inválido';
+        tieneTexto = true;
+        break;
+      case 'tool_use':
+        if (role !== 'assistant' || !soloClaves(bloque, ['type', 'id', 'name', 'input']) || !idHerramientaValido(bloque.id)
+          || typeof bloque.name !== 'string' || !NOMBRES_HERRAMIENTA.has(bloque.name) || !esRegistro(bloque.input)
+          || bytesJson(bloque.input) > MAX_ENTRADA_HERRAMIENTA_BYTES || idsVistos.has(bloque.id)) return 'bloque tool_use inválido';
+        idsVistos.add(bloque.id);
+        toolUseIds.push(bloque.id);
+        break;
+      case 'tool_result':
+        if (role !== 'user' || !soloClaves(bloque, ['type', 'tool_use_id', 'is_error', 'content']) || !idHerramientaValido(bloque.tool_use_id)
+          || (bloque.is_error !== undefined && typeof bloque.is_error !== 'boolean')
+          || typeof bloque.content !== 'string' || bloque.content.length > MAX_TEXTO_BLOQUE || toolResultIds.includes(bloque.tool_use_id)) return 'bloque tool_result inválido';
+        toolResultIds.push(bloque.tool_use_id);
+        break;
+      case 'thinking':
+        if (role !== 'assistant' || !soloClaves(bloque, ['type', 'thinking', 'signature']) || typeof bloque.thinking !== 'string'
+          || bloque.thinking.length > MAX_TEXTO_BLOQUE || typeof bloque.signature !== 'string' || bloque.signature.length > MAX_TEXTO_BLOQUE) return 'bloque thinking inválido';
+        break;
+      case 'redacted_thinking':
+        if (role !== 'assistant' || !soloClaves(bloque, ['type', 'data']) || typeof bloque.data !== 'string'
+          || bloque.data.length > MAX_TEXTO_BLOQUE) return 'bloque redacted_thinking inválido';
+        break;
+      default:
+        return 'tipo de bloque desconocido';
+    }
+  }
+
+  if (role === 'user' && tieneTexto && toolResultIds.length) return 'texto y resultados no pueden compartir mensaje';
+  return { toolUseIds, toolResultIds };
+}
+
+function validarHistoria(mensajes: MensajeDesconocido[]): HistoriaValidada {
+  if (mensajes.length > MAX_MENSAJES_PROVEEDOR) return { ok: false, motivo: 'demasiados mensajes' };
+
+  const idsVistos = new Set<string>();
+  const metadatos: BloquesValidados[] = [];
+  const historia: Msg[] = [];
+  let bytes = 0;
+
+  for (let i = 0; i < mensajes.length; i++) {
+    const mensaje = mensajes[i]!;
+    if (mensaje.role !== 'user' && mensaje.role !== 'assistant') return { ok: false, motivo: `rol inválido en mensaje ${i + 1}` };
+    const bloques = validarBloques(mensaje.role, mensaje.content, idsVistos);
+    if (typeof bloques === 'string') return { ok: false, motivo: `${bloques} en mensaje ${i + 1}` };
+
+    const anterior = metadatos[i - 1];
+    if (anterior?.toolUseIds.length) {
+      const esperados = [...anterior.toolUseIds].sort();
+      const recibidos = [...bloques.toolResultIds].sort();
+      if (mensaje.role !== 'user' || esperados.length !== recibidos.length || esperados.some((id, j) => id !== recibidos[j])) {
+        return { ok: false, motivo: `resultados de herramienta inválidos en mensaje ${i + 1}` };
+      }
+    } else if (bloques.toolResultIds.length) {
+      return { ok: false, motivo: `resultado sin llamada en mensaje ${i + 1}` };
+    }
+
+    bytes += bytesJson({ role: mensaje.role, content: mensaje.content });
+    if (bytes > MAX_HISTORIAL_BYTES) return { ok: false, motivo: 'presupuesto del historial excedido' };
+    metadatos.push(bloques);
+    historia.push({ role: mensaje.role, content: mensaje.content as Msg['content'] });
+  }
+
+  return { ok: true, historia };
+}
+
+// Estima el consumo antes de cada llamada. El tamaño UTF-8
+// es una cota conservadora de tokens de entrada; salida y margen se suman antes de llamar a Claude.
+function unidadesPara(historia: Msg[]): number {
+  const entrada = new TextEncoder().encode(JSON.stringify({ sistema: SISTEMA, herramientas: HERRAMIENTAS, mensajes: historia })).byteLength;
+  return entrada + MAX_TOKENS_SALIDA + MARGEN_UNIDADES;
+}
+
+async function huellaIp(req: Request, secreto: string): Promise<string> {
+  const ip = req.headers.get('cf-connecting-ip')
+    ?? req.headers.get('x-real-ip')
+    ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+    ?? 'desconocida';
+  const clave = await crypto.subtle.importKey('raw', new TextEncoder().encode(secreto), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const firma = await crypto.subtle.sign('HMAC', clave, new TextEncoder().encode(ip));
+  return [...new Uint8Array(firma)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+const MENSAJES_CONTROL: Record<string, string> = {
+  coach_no_autorizado: 'Tu cuenta no tiene habilitado el coach.',
+  coach_circuito_abierto: 'El coach está pausado temporalmente.',
+  coach_presupuesto_agotado: 'Esta conversación supera el presupuesto disponible.',
+  coach_presupuesto_global: 'El presupuesto diario del coach se agotó.',
+  coach_presupuesto_usuario: 'Alcanzaste tu presupuesto diario del coach.',
+  coach_concurrencia_global: 'El coach está atendiendo otras consultas; intenta de nuevo en un momento.',
+  coach_concurrencia_usuario: 'Ya tienes otra consulta del coach en curso.',
+  coach_tasa_global: 'El coach recibió demasiadas consultas; espera un momento.',
+  coach_tasa_usuario: 'Enviaste consultas demasiado rápido; espera un momento.',
+  coach_tasa_ip: 'Hay demasiadas consultas desde esta red; espera un momento.',
+};
+
+function errorControl(mensaje: string): ErrorControlCoach {
+  const codigo = Object.keys(MENSAJES_CONTROL).find(c => mensaje.includes(c));
+  return new ErrorControlCoach(codigo ? MENSAJES_CONTROL[codigo] : 'No se pudo comprobar el presupuesto del coach.');
+}
+
+async function reservar(sbAdmin: SupabaseClient, userId: string, unidades: number, ipHash: string): Promise<string> {
+  const { data, error } = await sbAdmin.rpc('reservar_uso_coach', { p_user_id: userId, p_unidades: unidades, p_ip_hash: ipHash });
+  if (error || typeof data !== 'string') throw errorControl(error?.message ?? 'respuesta inválida');
+  return data;
+}
+
+async function liberar(sbAdmin: SupabaseClient, reservaId: string): Promise<void> {
+  const { error } = await sbAdmin.rpc('liberar_uso_coach', { p_reserva_id: reservaId });
+  // La reserva vence sola; un fallo de liberación no debe repetir una llamada ya facturada.
+  if (error) console.error('No se pudo liberar la reserva del coach:', error.message);
+}
+
 // Bloque de memoria para el primer mensaje de una conversación (las vencidas no entran).
 async function bloqueMemoria(sb: SupabaseClient, hoy: string): Promise<string> {
   const { data } = await sb.from('memoria').select('id, texto, hasta, created_at').or(`hasta.is.null,hasta.gte.${hoy}`).order('created_at');
@@ -183,7 +346,7 @@ function validar(nombre: string, e: Record<string, unknown>): string | null {
   }
 }
 
-async function ejecutar(sb: SupabaseClient, nombre: string, e: Record<string, unknown>): Promise<unknown> {
+async function ejecutar(sb: SupabaseClient, usuarioId: string, nombre: string, e: Record<string, unknown>): Promise<unknown> {
   switch (nombre) {
     case 'leer_plan': {
       const [aj, ejs, ses, sej] = await Promise.all([
@@ -206,9 +369,9 @@ async function ejecutar(sb: SupabaseClient, nombre: string, e: Record<string, un
       const ultimos = Math.min(Math.max(Number(e.ultimos ?? 12), 1), 60);
       const { data: aj } = await sb.from('ajustes').select('inicio').single();
       const { data: ents } = await sb.from('entrenos').select('id, fecha, sesion_id, titulo, terminado_at, notas')
-        .gte('fecha', aj?.inicio ?? '1900-01-01').order('fecha', { ascending: false }).limit(ultimos);
+        .eq('user_id', usuarioId).gte('fecha', aj?.inicio ?? '1900-01-01').order('fecha', { ascending: false }).limit(ultimos);
       if (!ents?.length) return { entrenos: [] };
-      let q = sb.from('series').select('entreno_id, ejercicio_id, orden, carga, reps, nota').in('entreno_id', ents.map(x => x.id)).neq('tipo', 'calentamiento').order('orden');
+      let q = sb.from('series').select('entreno_id, ejercicio_id, orden, carga, reps, nota').eq('user_id', usuarioId).in('entreno_id', ents.map(x => x.id)).neq('tipo', 'calentamiento').order('orden');
       if (e.ejercicio_id) q = q.eq('ejercicio_id', e.ejercicio_id as string);
       const { data: series } = await q;
       return {
@@ -256,14 +419,27 @@ Deno.serve(async req => {
   const clave = Deno.env.get('ANTHROPIC_API_KEY');
   if (!clave) return json({ error: 'sin_clave', mensaje: 'El coach está apagado: falta la clave de la API de Claude.' }, 503);
 
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
+  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!supabaseUrl || !supabaseAnonKey || !serviceRoleKey) {
+    return json({ error: 'sin_control_presupuesto', mensaje: 'El coach está apagado: falta su configuración de seguridad.' }, 503);
+  }
+
   const auth = req.headers.get('Authorization');
   if (!auth) return json({ error: 'sin_sesion' }, 401);
-  const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
+  const sb = createClient(supabaseUrl, supabaseAnonKey, { global: { headers: { Authorization: auth } } });
   const { data: usuario } = await sb.auth.getUser(auth.replace('Bearer ', ''));
   if (!usuario.user) return json({ error: 'sin_sesion' }, 401);
+  const usuarioId = usuario.user.id;
+  const sbAdmin = createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data: habilitacion, error: errHabilitacion } = await sbAdmin.from('coach_habilitaciones').select('habilitado').eq('user_id', usuarioId).maybeSingle();
+  if (errHabilitacion) return json({ error: 'control_no_disponible', mensaje: 'No se pudo comprobar el acceso al coach.' }, 503);
+  if (!habilitacion?.habilitado) return json({ error: 'coach_no_autorizado', mensaje: MENSAJES_CONTROL.coach_no_autorizado }, 403);
+  const ipHash = await huellaIp(req, serviceRoleKey);
 
   const { conversacion_id, texto, hoy } = await req.json() as { conversacion_id?: string; texto: string; hoy: string };
-  if (!texto?.trim()) return json({ error: 'mensaje_vacio' }, 400);
+  if (typeof texto !== 'string' || !texto.trim()) return json({ error: 'mensaje_vacio' }, 400);
   if (texto.length > MAX_TEXTO) return json({ error: 'mensaje_muy_largo' }, 400);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(hoy))) return json({ error: 'fecha_invalida' }, 400);
 
@@ -273,14 +449,34 @@ Deno.serve(async req => {
     const { data, error } = await sb.from('conversaciones').insert({ titulo: texto.slice(0, 60) }).select('id').single();
     if (error) return json({ error: error.message }, 500);
     convId = data.id;
+  } else {
+    const { data, error } = await sb.from('conversaciones').select('id').eq('user_id', usuarioId).eq('id', convId).maybeSingle();
+    if (error) return json({ error: error.message }, 500);
+    if (!data) return json({ error: 'conversacion_no_encontrada' }, 404);
   }
-  const { data: previos, error: errPrevios } = await sb.from('mensajes').select('rol, contenido').eq('conversacion_id', convId).order('created_at');
+  const { data: previos, error: errPrevios } = await sb.from('mensajes').select('rol, contenido').eq('user_id', usuarioId).eq('conversacion_id', convId).eq('creado_por_servidor', true)
+    .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(MAX_HISTORIAL + 1);
   if (errPrevios) return json({ error: errPrevios.message }, 500);
 
-  // Se envía solo la cola reciente: una conversación larga no debe crecer el costo sin límite.
-  const historia: Msg[] = (previos ?? []).slice(-MAX_HISTORIAL).map(m => ({ role: m.rol as 'user' | 'assistant', content: m.contenido as Msg['content'] }));
+  // Solo una cola reciente, validada como gramática completa y con un presupuesto agregado, puede llegar al proveedor.
+  const filas = (previos ?? []).reverse().map(m => ({ role: m.rol, content: m.contenido }));
+  const cola = filas.slice(-MAX_HISTORIAL);
+  const primerContenido = cola[0]?.content;
+  const empiezaConResultado = Array.isArray(primerContenido)
+    && primerContenido.some(b => esRegistro(b) && b.type === 'tool_result');
+  const cargada = validarHistoria(empiezaConResultado ? filas : cola);
+  if (!cargada.ok) return json({ error: 'historial_invalido' }, 409);
+  const historia = cargada.historia;
   const guardar = async (m: Msg) => {
-    const { error } = await sb.from('mensajes').insert({ conversacion_id: convId, rol: m.role, contenido: m.content as unknown as object });
+    const candidata = validarHistoria([...historia, m]);
+    if (!candidata.ok) throw new Error(`historial_invalido: ${candidata.motivo}`);
+    const { error } = await sbAdmin.from('mensajes').insert({
+      user_id: usuarioId,
+      conversacion_id: convId,
+      rol: m.role,
+      contenido: m.content as unknown as object,
+      creado_por_servidor: true,
+    });
     if (error) throw new Error(error.message);
     historia.push(m);
   };
@@ -295,7 +491,7 @@ Deno.serve(async req => {
     }
   }
 
-  const cliente = new Anthropic({ apiKey: clave });
+  const cliente = new Anthropic({ apiKey: clave, maxRetries: 0 });
   const enc = new TextEncoder();
 
   const cuerpo = new ReadableStream({
@@ -309,19 +505,35 @@ Deno.serve(async req => {
         await guardar({ role: 'user', content: [{ type: 'text', text: contexto }, { type: 'text', text: texto }] });
 
         for (let vuelta = 0; vuelta < MAX_VUELTAS; vuelta++) {
-          const stream = cliente.beta.messages.stream({
-            model: MODELO,
-            max_tokens: 8192,
-            betas: ['server-side-fallback-2026-07-01'],
-            fallbacks: 'default',
-            output_config: { effort: 'medium' },
-            cache_control: { type: 'ephemeral' },
-            system: [{ type: 'text', text: SISTEMA, cache_control: { type: 'ephemeral' } }],
-            tools: HERRAMIENTAS,
-            messages: historia,
-          });
-          stream.on('text', delta => enviar({ tipo: 'texto', delta }));
-          const msg = await stream.finalMessage();
+          if (req.signal.aborted) break;
+          const lista = validarHistoria(historia);
+          if (!lista.ok) throw new Error('El historial no es válido. Abre otra conversación.');
+          const reservaId = await reservar(sbAdmin, usuarioId, unidadesPara(lista.historia), ipHash);
+          const msg: Anthropic.Beta.Messages.BetaMessage = await (async () => {
+            let stream: ReturnType<typeof cliente.beta.messages.stream> | undefined;
+            let temporizador: ReturnType<typeof setTimeout> | undefined;
+            const abortar = () => stream?.abort();
+            try {
+              stream = cliente.beta.messages.stream({
+                model: MODELO,
+                max_tokens: MAX_TOKENS_SALIDA,
+                output_config: { effort: 'medium' },
+                cache_control: { type: 'ephemeral' },
+                system: [{ type: 'text', text: SISTEMA, cache_control: { type: 'ephemeral' } }],
+                tools: HERRAMIENTAS,
+                messages: lista.historia,
+              });
+              stream.on('text', (delta: string) => enviar({ tipo: 'texto', delta }));
+              temporizador = setTimeout(abortar, 60_000);
+              req.signal.addEventListener('abort', abortar, { once: true });
+              if (req.signal.aborted) abortar();
+              return await stream.finalMessage();
+            } finally {
+              if (temporizador !== undefined) clearTimeout(temporizador);
+              req.signal.removeEventListener('abort', abortar);
+              await liberar(sbAdmin, reservaId);
+            }
+          })();
 
           await guardar({ role: 'assistant', content: msg.content as Msg['content'] });
           if (msg.stop_reason === 'refusal') { enviar({ tipo: 'error', mensaje: 'El modelo no respondió esta consulta.' }); break; }
@@ -342,7 +554,7 @@ Deno.serve(async req => {
             if (PROPUESTAS.has(uso.name)) enviar({ tipo: 'propuesta', id: uso.id, nombre: uso.name, entrada });
             else enviar({ tipo: 'consultando', nombre: uso.name });
             try {
-              const r = await ejecutar(sb, uso.name, entrada);
+              const r = await ejecutar(sb, usuarioId, uso.name, entrada);
               resultados.push({ type: 'tool_result', tool_use_id: uso.id, content: typeof r === 'string' ? r : JSON.stringify(r) });
             } catch (err) {
               resultados.push({ type: 'tool_result', tool_use_id: uso.id, is_error: true, content: String(err) });
@@ -353,7 +565,8 @@ Deno.serve(async req => {
         await sb.from('conversaciones').update({ actualizada_at: new Date().toISOString() }).eq('id', convId);
         enviar({ tipo: 'fin' });
       } catch (err) {
-        const mensaje = err instanceof Anthropic.RateLimitError ? 'Demasiadas consultas seguidas; espera un momento.'
+        const mensaje = err instanceof ErrorControlCoach ? err.message
+          : err instanceof Anthropic.RateLimitError ? 'Demasiadas consultas seguidas; espera un momento.'
           : err instanceof Anthropic.AuthenticationError ? 'La clave de la API no es válida.'
           : err instanceof Anthropic.APIError ? `Error de la API (${err.status}).`
           : String(err);

@@ -363,6 +363,7 @@ export type Database = {
         Row: {
           contenido: NonNullable<Json>
           conversacion_id: string
+          creado_por_servidor: boolean
           created_at: string
           decisiones: NonNullable<Json>
           id: string
@@ -373,6 +374,7 @@ export type Database = {
         Insert: {
           contenido: NonNullable<Json>
           conversacion_id: string
+          creado_por_servidor?: boolean
           created_at?: string
           decisiones?: NonNullable<Json>
           id?: string
@@ -382,6 +384,7 @@ export type Database = {
         Update: {
           contenido?: NonNullable<Json>
           conversacion_id?: string
+          creado_por_servidor?: boolean
           created_at?: string
           decisiones?: NonNullable<Json>
           id?: string
@@ -691,9 +694,45 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cargar_feed_entrenos: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          ejercicios: string[] | null
+          fecha: string
+          id: string
+          iniciado_at: string
+          nota: string | null
+          publico: boolean
+          terminado_at: string | null
+          titulo: string
+          user_id: string
+        }[]
+      }
+      decidir_mensaje: {
+        Args: {
+          p_decision: string
+          p_mensaje_id: string
+          p_tool_use_id: string
+        }
+        Returns: Json
+      }
+      obtener_prescripcion_entreno: {
+        Args: { p_entreno_id: string }
+        Returns: Json
+      }
       guardar_rutina: {
         Args: { p_rutina: Json }
         Returns: string
+      }
+      obtener_series_feed: {
+        Args: { p_entreno_ids: string[] }
+        Returns: {
+          carga: number | null
+          ejercicio_id: string
+          entreno_id: string
+          orden: number
+          reps: number
+        }[]
       }
     }
     Enums: {

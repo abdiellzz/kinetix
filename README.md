@@ -29,7 +29,17 @@ supabase/
    ```
 4. `cd app && npm install && npm run dev`. Abre la URL que imprime y entra con tu usuario.
 
-El coach es opcional: publica la función con `npx supabase functions deploy coach --remote=<tu-ref> --use-api` y guarda tu clave de Anthropic como secreto `ANTHROPIC_API_KEY` en el proyecto. Sin clave, la pestaña Coach se muestra apagada.
+El coach es opcional: publica la función con `npx supabase functions deploy coach --remote=<tu-ref> --use-api` y guarda tu clave de Anthropic como secreto `ANTHROPIC_API_KEY` en el proyecto. La función usa además `SUPABASE_SERVICE_ROLE_KEY`, que Supabase inyecta por defecto. Sin esas claves, la pestaña Coach se muestra apagada.
+
+El acceso al presupuesto compartido es explícito. Después de aplicar las migraciones, habilita solo las cuentas que deban usarlo desde el SQL Editor (nunca desde el cliente):
+
+```sql
+insert into public.coach_habilitaciones (user_id)
+select id from auth.users where email = '<correo autorizado>'
+on conflict (user_id) do update set habilitado = true, updated_at = now();
+```
+
+Los límites por usuario viven en `coach_habilitaciones`. Los límites globales y el interruptor de gasto viven en `coach_configuracion_global`; poner `habilitado = false` detiene nuevas llamadas antes de contactar a Anthropic.
 
 ## Antes de un commit
 

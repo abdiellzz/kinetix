@@ -30,6 +30,32 @@ export type Post = {
 
 const CAMPOS = 'id, titulo, fecha, iniciado_at, terminado_at, user_id, ejercicios, publico, nota';
 
+// Compatibilidad durante el despliegue escalonado. Solo PGRST202 indica una
+// función ausente. Un error de permisos o de red debe llegar al usuario.
+async function seriesFeed(ids: string[]) {
+  const r = await sb.rpc('obtener_series_feed', { p_entreno_ids: ids });
+  if (r.error?.code !== 'PGRST202') return r;
+  return sb.from('series').select('entreno_id, ejercicio_id, orden, carga, reps')
+    .in('entreno_id', ids).neq('tipo', 'calentamiento').order('orden');
+}
+
+async function filasFeed() {
+  const r = await sb.rpc('cargar_feed_entrenos');
+  if (r.error?.code !== 'PGRST202') return ok(r);
+  const filas = ok(await sb.from('entrenos').select(CAMPOS)
+    .eq('publico', true).not('terminado_at', 'is', null)
+    .lte('fecha', new Date(Date.now() + 86_400_000).toISOString().slice(0, 10))
+    .lte('iniciado_at', new Date(Date.now() + 300_000).toISOString())
+    .order('fecha', { ascending: false }).order('iniciado_at', { ascending: false }).limit(40));
+  const autores = new Map<string, number>();
+  return filas.filter(f => {
+    const cantidad = (autores.get(f.user_id) ?? 0) + 1;
+    autores.set(f.user_id, cantidad);
+    return cantidad <= 5 && f.titulo.length <= 80 && (f.nota?.length ?? 0) <= 280
+      && (f.ejercicios?.length ?? 0) <= 30;
+  });
+}
+
 async function uid(): Promise<string> {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) throw new Error('Sin sesión.');
@@ -149,11 +175,7 @@ export function usePropiosParaCompartir(enabled = true) {
         .limit(20));
       if (!filas.length) return [];
       const ids = filas.map(f => f.id);
-      const sr = ok(await sb.from('series')
-        .select('entreno_id, ejercicio_id, orden, carga, reps')
-        .in('entreno_id', ids)
-        .neq('tipo', 'calentamiento')
-        .order('orden'));
+      const sr = ok(await seriesFeed(ids));
       const mapa = new Map<string, { ejercicioId: string; sets: { carga: number | null; reps: number; pr: boolean }[] }[]>();
       for (const id of ids) {
         const agrup = new Map<string, { carga: number | null; reps: number; pr: boolean }[]>();
@@ -203,14 +225,7 @@ export function useFeed(modo: Modo, enabled = true) {
     queryFn: async (): Promise<Post[]> => {
       const yo = await uid();
       const sigo = new Set(ok(await sb.from('seguidores').select('seguido').eq('seguidor', yo)).map(r => r.seguido));
-      const filas = ok(
-        await sb.from('entrenos').select(CAMPOS)
-          .eq('publico', true)
-          .not('terminado_at', 'is', null)
-          .order('fecha', { ascending: false })
-          .order('iniciado_at', { ascending: false })
-          .limit(40),
-      );
+      const filas = await filasFeed();
       // Regla de oro: en el Feed SOLO aparecen entrenos con publico = true (privados no salen nunca).
       const base = filas.filter(f =>
         f.publico && (modo === 'siguiendo'
@@ -224,7 +239,7 @@ export function useFeed(modo: Modo, enabled = true) {
         sb.from('perfiles').select('user_id, usuario, nombre').in('user_id', autores),
         sb.from('megusta').select('entreno_id, user_id').in('entreno_id', ids),
         sb.from('comentarios').select('id, entreno_id').in('entreno_id', ids),
-        sb.from('series').select('entreno_id, ejercicio_id, orden, carga, reps').in('entreno_id', ids).neq('tipo', 'calentamiento').order('orden'),
+        seriesFeed(ids),
       ]);
       const perfiles = new Map(ok(pf).map(p => [p.user_id, p] as const));
       const likes = ok(lk);
